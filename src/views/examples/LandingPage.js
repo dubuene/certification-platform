@@ -114,7 +114,7 @@ function LandingPage() {
           <Container>
             <Row>
               <Col className="ml-auto mr-auto text-center" md="6">
-                <h2 className="title">What is ALPHA?</h2>
+                <h2 className="title">MIT xPro</h2>
                 <h4 className="description text-white">
                   If you’re selected for ALPHA you’ll also get 3 tickets,
                   opportunity to access Investor Office Hours and Mentor Hours
