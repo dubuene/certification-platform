@@ -50,11 +50,7 @@ function LandingPage() {
               <Col className="ml-auto mr-auto text-center" md="8">
                 <h2 className="title">What is the goal?</h2>
                 <h5 className="description">
-                  According to the National Oceanic and Atmospheric
-                  Administration, Ted, Scambos, NSIDClead scentist, puts the
-                  potentially record low maximum sea ice extent tihs year down
-                  to low ice extent in the Pacific and a late drop in ice extent
-                  in the Barents Sea.
+                  Investing in your own growth is one of the highest-return moves you can make. My certifications reflect ongoing study, discipline, and a commitment to bringing sharp, current skills to every project.
                 </h5>
               </Col>
             </Row>
