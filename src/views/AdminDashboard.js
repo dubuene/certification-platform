@@ -63,6 +63,8 @@ export default function AdminDashboard() {
   const [showCertModal, setShowCertModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [selectedCert, setSelectedCert] = useState(null);
+  const [isNewUser, setIsNewUser] = useState(false);
+  const [isNewCert, setIsNewCert] = useState(false);
   const [userForm, setUserForm] = useState({ displayName: "", email: "", role: "member" });
   const [certForm, setCertForm] = useState({
     title: "",
@@ -138,7 +140,15 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleAddUser = () => {
+    setIsNewUser(true);
+    setSelectedUser(null);
+    setUserForm({ displayName: "", email: "", role: "member" });
+    setShowUserModal(true);
+  };
+
   const handleUserEdit = (user) => {
+    setIsNewUser(false);
     setSelectedUser(user);
     setUserForm({
       displayName: user.displayName || "",
@@ -150,14 +160,22 @@ export default function AdminDashboard() {
 
   const handleUserSave = async () => {
     try {
-      if (selectedUser) {
+      if (isNewUser) {
+        await addDoc(collection(db, "users"), {
+          ...userForm,
+          createdAt: new Date().toISOString(),
+          authMethod: "email"
+        });
+        setMessage({ type: "success", text: "User created successfully" });
+      } else if (selectedUser) {
         await updateDoc(doc(db, "users", selectedUser.id), userForm);
         setMessage({ type: "success", text: "User updated successfully" });
-        setShowUserModal(false);
-        loadAdminData();
       }
+      setShowUserModal(false);
+      setIsNewUser(false);
+      loadAdminData();
     } catch (error) {
-      setMessage({ type: "danger", text: "Error updating user: " + error.message });
+      setMessage({ type: "danger", text: "Error saving user: " + error.message });
     }
   };
 
@@ -173,7 +191,22 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleAddCert = () => {
+    setIsNewCert(true);
+    setSelectedCert(null);
+    setCertForm({
+      title: "",
+      issuer: "",
+      earnedDate: new Date().toISOString().split("T")[0],
+      credentialUrl: "",
+      userId: users.length > 0 ? users[0].id : ""
+    });
+    setCertImage(null);
+    setShowCertModal(true);
+  };
+
   const handleCertEdit = (cert) => {
+    setIsNewCert(false);
     setSelectedCert(cert);
     setCertForm({
       title: cert.title || "",
@@ -182,28 +215,38 @@ export default function AdminDashboard() {
       credentialUrl: cert.credentialUrl || "",
       userId: cert.userId || ""
     });
+    setCertImage(null);
     setShowCertModal(true);
   };
 
   const handleCertSave = async () => {
     try {
-      if (selectedCert) {
-        const updateData = { ...certForm };
+      const certData = { ...certForm };
 
-        if (certImage) {
-          const storageRef = ref(storage, `certifications/${selectedCert.id}`);
-          await uploadBytes(storageRef, certImage);
-          updateData.imageUrl = await getDownloadURL(storageRef);
-        }
-
-        await updateDoc(doc(db, "certifications", selectedCert.id), updateData);
-        setMessage({ type: "success", text: "Certification updated successfully" });
-        setShowCertModal(false);
-        setCertImage(null);
-        loadAdminData();
+      if (certImage) {
+        const certId = isNewCert ? Date.now().toString() : selectedCert.id;
+        const storageRef = ref(storage, `certifications/${certId}`);
+        await uploadBytes(storageRef, certImage);
+        certData.imageUrl = await getDownloadURL(storageRef);
       }
+
+      if (isNewCert) {
+        await addDoc(collection(db, "certifications"), {
+          ...certData,
+          createdAt: new Date().toISOString()
+        });
+        setMessage({ type: "success", text: "Certification created successfully" });
+      } else if (selectedCert) {
+        await updateDoc(doc(db, "certifications", selectedCert.id), certData);
+        setMessage({ type: "success", text: "Certification updated successfully" });
+      }
+
+      setShowCertModal(false);
+      setIsNewCert(false);
+      setCertImage(null);
+      loadAdminData();
     } catch (error) {
-      setMessage({ type: "danger", text: "Error updating certification: " + error.message });
+      setMessage({ type: "danger", text: "Error saving certification: " + error.message });
     }
   };
 
@@ -578,6 +621,11 @@ export default function AdminDashboard() {
 
                   {/* Users Tab */}
                   <TabPane tabId="users">
+                    <div style={{ marginBottom: "20px" }}>
+                      <Button color="primary" onClick={handleAddUser}>
+                        <i className="now-ui-icons ui-1_simple-add"></i> Add User
+                      </Button>
+                    </div>
                     <div style={{ overflowX: "auto" }}>
                       <Table hover responsive style={{ marginBottom: 0 }}>
                         <thead style={{ backgroundColor: "#f8f9fa", borderTop: "1px solid #e9ecef" }}>
@@ -685,6 +733,11 @@ export default function AdminDashboard() {
 
                   {/* Certifications Tab */}
                   <TabPane tabId="certifications">
+                    <div style={{ marginBottom: "20px" }}>
+                      <Button color="success" onClick={handleAddCert}>
+                        <i className="now-ui-icons ui-1_simple-add"></i> Add Certification
+                      </Button>
+                    </div>
                     <div style={{ overflowX: "auto" }}>
                       <Table hover responsive style={{ marginBottom: 0 }}>
                         <thead style={{ backgroundColor: "#f8f9fa", borderTop: "1px solid #e9ecef" }}>
@@ -818,10 +871,10 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* User Edit Modal */}
+      {/* User Modal */}
       <Modal isOpen={showUserModal} toggle={() => setShowUserModal(false)} size="lg">
         <ModalHeader toggle={() => setShowUserModal(false)}>
-          Edit User
+          {isNewUser ? "Add New User" : "Edit User"}
         </ModalHeader>
         <ModalBody>
           <Form>
@@ -866,15 +919,15 @@ export default function AdminDashboard() {
             Cancel
           </Button>
           <Button color="primary" onClick={handleUserSave}>
-            Save Changes
+            {isNewUser ? "Create User" : "Save Changes"}
           </Button>
         </ModalFooter>
       </Modal>
 
-      {/* Certification Edit Modal */}
+      {/* Certification Modal */}
       <Modal isOpen={showCertModal} toggle={() => setShowCertModal(false)} size="lg">
         <ModalHeader toggle={() => setShowCertModal(false)}>
-          Edit Certification
+          {isNewCert ? "Add New Certification" : "Edit Certification"}
         </ModalHeader>
         <ModalBody>
           <Form>
@@ -919,6 +972,23 @@ export default function AdminDashboard() {
               />
             </FormGroup>
             <FormGroup>
+              <Label for="userId">User</Label>
+              <Input
+                type="select"
+                name="userId"
+                id="userId"
+                value={certForm.userId}
+                onChange={(e) => setCertForm({ ...certForm, userId: e.target.value })}
+              >
+                <option value="">Select a user</option>
+                {users.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.displayName || u.email}
+                  </option>
+                ))}
+              </Input>
+            </FormGroup>
+            <FormGroup>
               <Label for="certImage">Certificate Image</Label>
               <Input
                 type="file"
@@ -934,8 +1004,8 @@ export default function AdminDashboard() {
           <Button color="secondary" onClick={() => setShowCertModal(false)}>
             Cancel
           </Button>
-          <Button color="primary" onClick={handleCertSave}>
-            Save Changes
+          <Button color="success" onClick={handleCertSave}>
+            {isNewCert ? "Create Certification" : "Save Changes"}
           </Button>
         </ModalFooter>
       </Modal>
