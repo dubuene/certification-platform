@@ -116,9 +116,7 @@ function LandingPage() {
               <Col className="ml-auto mr-auto text-center" md="6">
                 <h2 className="title">MIT xPro</h2>
                 <h4 className="description text-white">
-                  If you’re selected for ALPHA you’ll also get 3 tickets,
-                  opportunity to access Investor Office Hours and Mentor Hours
-                  and much more all for €850.
+                  Built for managers and executives navigating cyber risk, this 24-week program—requiring 15–20 hours per week (360–480 total hours)—grants 36 CEUs while covering threat defense, incident response, and security governance.
                 </h4>
               </Col>
             </Row>
