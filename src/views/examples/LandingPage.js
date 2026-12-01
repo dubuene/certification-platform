@@ -49,7 +49,7 @@ function LandingPage() {
             <Row>
               <Col className="ml-auto mr-auto text-center" md="8">
                 <h2 className="title">What is the goal?</h2>
-                <h5 className="description">
+                <h5 className="description" style={{ color: "#333" }}>
                   Outcome-Led: Consistent learning builds steady judgment across shifting projects and priorities. Holding lifetime Scrum.org PSM I and PSPO I credentials alongside an MIT xPRO Cybersecurity Certificate and Google AI Professional Badges supports clear, dependable work.
                 </h5>
               </Col>
