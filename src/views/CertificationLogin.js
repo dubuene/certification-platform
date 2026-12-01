@@ -50,24 +50,62 @@ export default function CertificationLogin() {
   };
 
   return (
-    <div className="page-header" style={{ minHeight: "100vh", display: "flex", alignItems: "center" }}>
+    <div style={{ minHeight: "100vh", display: "flex", backgroundColor: "#fff" }}>
+      {/* Left side - Image (60%) */}
       <div
-        className="page-header-image"
         style={{
+          flex: "0 0 60%",
           backgroundImage: "url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&h=600&fit=crop')",
           backgroundSize: "cover",
-          backgroundPosition: "center"
+          backgroundPosition: "center",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          position: "relative"
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0,0,0,0.3)"
+          }}
+        ></div>
+      </div>
+
+      {/* Dividing line */}
+      <div
+        style={{
+          position: "absolute",
+          left: "60%",
+          top: 0,
+          bottom: 0,
+          width: "4px",
+          backgroundColor: "#51cbce",
+          transform: "translateX(-2px)"
         }}
       ></div>
-      <Container>
-        <Row className="justify-content-center">
-          <Col md="6" lg="5">
-            <Card className="shadow-lg">
-              <CardBody className="p-5">
-                <h2 className="text-center mb-4" style={{ color: "#333" }}>
+
+      {/* Right side - Form (40%) */}
+      <div
+        style={{
+          flex: "0 0 40%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "40px 60px"
+        }}
+      >
+        <div style={{ width: "100%" }}>
+          <Card className="shadow-lg" style={{ border: "none" }}>
+              <CardBody className="p-4">
+                <h2 className="text-center mb-3" style={{ color: "#333", fontSize: "28px", fontWeight: "bold" }}>
                   {isSignUp ? "Create Account" : "Welcome Back"}
                 </h2>
-                <p className="text-center text-muted mb-5">
+                <p className="text-center text-muted mb-4" style={{ fontSize: "14px" }}>
                   {isSignUp
                     ? "Join the certification community"
                     : "Sign in to manage your certifications"}
@@ -168,9 +206,8 @@ export default function CertificationLogin() {
                 </div>
               </CardBody>
             </Card>
-          </Col>
-        </Row>
-      </Container>
+        </div>
+      </div>
     </div>
   );
 }
