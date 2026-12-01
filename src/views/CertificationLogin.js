@@ -96,7 +96,9 @@ export default function CertificationLogin() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          padding: "40px 60px"
+          padding: "40px 60px",
+          backgroundColor: "rgba(255, 255, 255, 0.15)",
+          backdropFilter: "blur(10px)"
         }}
       >
         <div style={{ width: "100%" }}>
