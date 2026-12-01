@@ -4,7 +4,8 @@ import { Button, Container, Row, Col, Card, CardBody, Badge as BadgeUI, Modal, M
 import { useAuth } from "context/AuthContext";
 import BadgeCard from "components/Certifications/BadgeCard";
 import { doc, getDoc, updateDoc, arrayUnion } from "firebase/firestore";
-import { db } from "config/firebaseConfig";
+import { db, storage } from "config/firebaseConfig";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import WhiteNavbar from "components/Navbars/WhiteNavbar";
 import FooterDefault from "components/Footers/FooterDefault";
 
@@ -21,6 +22,8 @@ export default function CertificationDashboard() {
     earnedDate: new Date().toISOString().split("T")[0],
     credentialUrl: ""
   });
+  const [badgeImage, setBadgeImage] = useState(null);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -46,23 +49,36 @@ export default function CertificationDashboard() {
     e.preventDefault();
     if (!user) return;
 
-    const cert = {
-      id: Date.now().toString(),
-      ...newCert,
-      badgeImageUrl: "https://via.placeholder.com/150?text=" + newCert.issuer,
-      description: "Professional Certification",
-      earnedDate: new Date(newCert.earnedDate).getTime()
-    };
+    setUploading(true);
+    let badgeImageUrl = "https://via.placeholder.com/150?text=" + newCert.issuer;
 
     try {
+      // Upload image if provided
+      if (badgeImage) {
+        const storageRef = ref(storage, `badges/${user.uid}/${Date.now()}_${badgeImage.name}`);
+        await uploadBytes(storageRef, badgeImage);
+        badgeImageUrl = await getDownloadURL(storageRef);
+      }
+
+      const cert = {
+        id: Date.now().toString(),
+        ...newCert,
+        badgeImageUrl: badgeImageUrl,
+        description: "Professional Certification",
+        earnedDate: new Date(newCert.earnedDate).getTime()
+      };
+
       await updateDoc(doc(db, "users", user.uid), {
         certifications: arrayUnion(cert)
       });
       setCertifications([...certifications, cert]);
       setShowAddModal(false);
       setNewCert({ title: "", issuer: "", earnedDate: new Date().toISOString().split("T")[0], credentialUrl: "" });
+      setBadgeImage(null);
     } catch (err) {
       console.error("Error adding certification:", err);
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -238,8 +254,23 @@ export default function CertificationDashboard() {
                 onChange={(e) => setNewCert({ ...newCert, credentialUrl: e.target.value })}
               />
             </FormGroup>
-            <Button color="primary" block>
-              Add Certification
+            <FormGroup>
+              <Label for="badgeImage">Badge Image (optional)</Label>
+              <Input
+                type="file"
+                name="badgeImage"
+                id="badgeImage"
+                accept="image/*"
+                onChange={(e) => setBadgeImage(e.target.files[0])}
+              />
+              {badgeImage && (
+                <small className="text-success d-block mt-2">
+                  ✓ Image selected: {badgeImage.name}
+                </small>
+              )}
+            </FormGroup>
+            <Button color="primary" block disabled={uploading}>
+              {uploading ? "Uploading..." : "Add Certification"}
             </Button>
           </Form>
         </ModalBody>
