@@ -55,7 +55,7 @@ root.render(
   <BrowserRouter>
     <AuthProvider>
       <Routes>
-        <Route path="/" element={<CertificationLanding />} />
+        <Route path="/" element={<LandingPage />} />
         <Route path="/certification-login" element={<CertificationLogin />} />
         <Route path="/certification-dashboard" element={<CertificationDashboard />} />
         <Route path="/certification-profile/:userId" element={<CertificationProfile />} />
@@ -66,7 +66,7 @@ root.render(
         <Route path="/contact-us" element={<ContactUs />} />
         <Route path="/e-commerce" element={<Ecommerce />} />
         <Route path="/index" element={<Index />} />
-        <Route path="/landing-page" element={<LandingPage />} />
+        <Route path="/certification-landing" element={<CertificationLanding />} />
         <Route path="/login-page" element={<LoginPage />} />
         <Route path="/nucleo-icons" element={<NucleoIcons />} />
         <Route path="/presentation" element={<Presentation />} />
