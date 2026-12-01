@@ -353,14 +353,26 @@ function LandingPage() {
             </Row>
           </Container>
         </div>
-        <div className="section section-contact-us text-center">
+        <div className="section text-center" style={{ paddingTop: "40px", paddingBottom: "40px" }}>
           <Container>
             <Row>
               <Col className="ml-auto mr-auto text-center" md="8">
-                <h2 className="title">Chatbot Coming Soon</h2>
-                <p className="description" style={{ fontSize: "18px", marginTop: "20px" }}>
-                  We're building an AI-powered chatbot to help you explore your certifications and learning pathways. Stay tuned!
-                </p>
+                <Card
+                  style={{
+                    backgroundColor: "#808080",
+                    border: "none",
+                    borderRadius: "16px",
+                    padding: "40px",
+                    boxShadow: "0 4px 20px rgba(0,0,0,0.1)"
+                  }}
+                >
+                  <h2 className="title" style={{ color: "white", marginBottom: "20px" }}>
+                    Chatbot Coming Soon
+                  </h2>
+                  <p className="description" style={{ fontSize: "18px", color: "white", marginTop: "0" }}>
+                    We're building an AI-powered chatbot to help you explore your certifications and learning pathways. Stay tuned!
+                  </p>
+                </Card>
               </Col>
             </Row>
           </Container>
