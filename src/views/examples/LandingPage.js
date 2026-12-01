@@ -94,33 +94,13 @@ function LandingPage() {
                     ice actually mean
                   </h3>
                   <p>
-                    The Arctic Ocean freezes every winter and much of the
-                    sea-ice then thaws every summer, and that process will
-                    continue whatever happens with climate change. Even if the
-                    Arctic continues to be one of the fastest-warming regions of
-                    the world, it will always be plunged into bitterly cold
-                    polar dark every winter. And year-by-year, for all kinds of
-                    natural reasons, there’s huge variety of the state of the
-                    ice.
+                    Investing in oneself is one of the most worthwhile commitments you can make, and building capability through structured study pays lasting returns. My lifetime Scrum.org credentials—PSM I and PSPO I—anchor how I approach agile delivery and product value across changing teams and priorities. Even as tools and methods evolve rapidly, a strong foundation in practical frameworks keeps work focused on real outcomes.
                   </p>
                   <p>
-                    For a start, it does not automatically follow that a record
-                    amount of ice will melt this summer. More important for
-                    determining the size of the annual thaw is the state of the
-                    weather as the midnight sun approaches and temperatures
-                    rise. But over the more than 30 years of satellite records,
-                    scientists have observed a clear pattern of decline,
-                    decade-by-decade.
+                    Credentials matter most when they translate into everyday judgment rather than sitting on a shelf. My MIT xPRO Cybersecurity Certificate sharpens how I think about risk, trust, and protecting systems in connected environments. Paired with Google AI Professional Badges, these studies help me evaluate where modern workflows and AI can save time without sacrificing clarity or care.
                   </p>
                   <p>
-                    The Arctic Ocean freezes every winter and much of the
-                    sea-ice then thaws every summer, and that process will
-                    continue whatever happens with climate change. Even if the
-                    Arctic continues to be one of the fastest-warming regions of
-                    the world, it will always be plunged into bitterly cold
-                    polar dark every winter. And year-by-year, for all kinds of
-                    natural reasons, there’s huge variety of the state of the
-                    ice.
+                    Investing in oneself is one of the most worthwhile commitments you can make, and building capability through structured study pays lasting returns. My lifetime Scrum.org credentials—PSM I and PSPO I—anchor how I approach agile delivery and product value across changing teams and priorities. Even as tools and methods evolve rapidly, a strong foundation in practical frameworks keeps work focused on real outcomes.
                   </p>
                 </Col>
               </Row>
