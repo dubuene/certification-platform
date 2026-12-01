@@ -26,13 +26,30 @@ function LandingPageHeader() {
         <div
           className="page-header-image"
           style={{
-            backgroundImage: "url(" + require("assets/img/classroom.jpg") + ")"
+            backgroundImage: "url(" + require("assets/img/classroom.jpg") + ")",
+            position: "relative"
           }}
           ref={pageHeader}
-        ></div>
+        >
+          <div
+            style={{
+              position: "absolute",
+              bottom: "15px",
+              right: "15px",
+              color: "white",
+              fontSize: "12px",
+              backgroundColor: "rgba(0, 0, 0, 0.3)",
+              padding: "5px 10px",
+              borderRadius: "4px",
+              fontStyle: "italic"
+            }}
+          >
+            AI generated image
+          </div>
+        </div>
         <div className="content-center">
           <Container>
-            <h1 className="title">This is our great company.</h1>
+            <h1 className="title">Certification Matters</h1>
             <div className="text-center">
               <Button
                 className="btn-icon btn-round mr-1"
