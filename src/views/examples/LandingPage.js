@@ -134,8 +134,7 @@ function LandingPage() {
                   </div>
                   <CardBody>
                     <p className="card-description">
-                      The networking at Web Summit is like no other European
-                      tech conference.
+                      The program encouraged me to take new assignments leading to a promotion.
                     </p>
                   </CardBody>
                   <div className="icon icon-info">
@@ -160,8 +159,7 @@ function LandingPage() {
                   </div>
                   <CardBody>
                     <p className="card-description">
-                      The connections you make at Web Summit are unparalleled,
-                      we met users all over the world.
+                      Having participants from around the globe gave me contacts I may not have been able to make so easily.
                     </p>
                   </CardBody>
                   <div className="icon icon-info">
