@@ -184,8 +184,7 @@ function LandingPage() {
                   </div>
                   <CardBody>
                     <p className="card-description">
-                      Web Summit will increase your appetite, your inspiration,
-                      and your network.
+                      Understanding how medical records are targets for cybercriminals gave us awareness to establish better policies.
                     </p>
                   </CardBody>
                   <div className="icon icon-info">
