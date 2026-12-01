@@ -221,7 +221,19 @@ export default function AdminDashboard() {
 
   const handleCertSave = async () => {
     try {
-      const certData = { ...certForm };
+      // Validate required fields
+      if (!certForm.title || !certForm.issuer || !certForm.userId) {
+        setMessage({ type: "warning", text: "Please fill in all required fields (Title, Issuer, User)" });
+        return;
+      }
+
+      const certData = {
+        title: certForm.title,
+        issuer: certForm.issuer,
+        earnedDate: certForm.earnedDate,
+        credentialUrl: certForm.credentialUrl,
+        userId: certForm.userId
+      };
 
       if (certImage) {
         const certId = isNewCert ? Date.now().toString() : selectedCert.id;
@@ -231,21 +243,26 @@ export default function AdminDashboard() {
       }
 
       if (isNewCert) {
-        await addDoc(collection(db, "certifications"), {
+        console.log("Creating new certification:", certData);
+        const docRef = await addDoc(collection(db, "certifications"), {
           ...certData,
           createdAt: new Date().toISOString()
         });
+        console.log("Certification created with ID:", docRef.id);
         setMessage({ type: "success", text: "Certification created successfully" });
       } else if (selectedCert) {
+        console.log("Updating certification:", certData);
         await updateDoc(doc(db, "certifications", selectedCert.id), certData);
+        console.log("Certification updated");
         setMessage({ type: "success", text: "Certification updated successfully" });
       }
 
       setShowCertModal(false);
       setIsNewCert(false);
       setCertImage(null);
-      loadAdminData();
+      await loadAdminData();
     } catch (error) {
+      console.error("Error saving certification:", error);
       setMessage({ type: "danger", text: "Error saving certification: " + error.message });
     }
   };
