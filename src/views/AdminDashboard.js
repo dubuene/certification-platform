@@ -7,6 +7,8 @@ import {
   Col,
   Card,
   CardBody,
+  CardHeader,
+  CardTitle,
   Table,
   Badge as BadgeUI,
   Modal,
@@ -104,457 +106,550 @@ export default function AdminDashboard() {
 
   const loadAdminData = async () => {
     try {
+      setLoading(true);
+
       const usersSnapshot = await getDocs(collection(db, "users"));
-      const usersData = [];
-      const allCerts = [];
-      let totalCerts = 0;
-      let googleCount = 0;
-      let emailCount = 0;
-
-      for (const userDoc of usersSnapshot.docs) {
-        const userData = userDoc.data();
-        usersData.push({
-          id: userDoc.id,
-          email: userData.email,
-          displayName: userData.displayName,
-          role: userData.role || "member",
-          certCount: userData.certifications ? userData.certifications.length : 0,
-          createdAt: userData.createdAt
-        });
-
-        if (userData.certifications) {
-          userData.certifications.forEach(cert => {
-            allCerts.push({
-              ...cert,
-              userId: userDoc.id,
-              userName: userData.displayName || userData.email
-            });
-          });
-          totalCerts += userData.certifications.length;
-        }
-
-        if (userData.email.includes("@")) {
-          if (userData.email.includes("@gmail") || userData.email.includes("@outlook")) {
-            emailCount++;
-          } else {
-            googleCount++;
-          }
-        }
-      }
-
+      const usersData = usersSnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
       setUsers(usersData);
-      setCertifications(allCerts);
+
+      const certsSnapshot = await getDocs(collection(db, "certifications"));
+      const certsData = certsSnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+      setCertifications(certsData);
+
+      const googleUsers = usersData.filter(u => u.authMethod === "google").length;
+      const emailUsers = usersData.filter(u => u.authMethod === "email").length;
+
       setStats({
         totalUsers: usersData.length,
-        totalCertifications: totalCerts,
-        googleUsers: googleCount,
-        emailUsers: emailCount
+        totalCertifications: certsData.length,
+        googleUsers: googleUsers,
+        emailUsers: emailUsers
       });
-    } catch (err) {
-      console.error("Error loading admin data:", err);
-    } finally {
+
+      setLoading(false);
+    } catch (error) {
+      console.error("Error loading admin data:", error);
       setLoading(false);
     }
   };
 
-  const handleDeleteUser = async (userId) => {
-    if (window.confirm("Are you sure you want to delete this user?")) {
-      try {
-        await deleteDoc(doc(db, "users", userId));
-        setMessage({ type: "success", text: "User deleted successfully" });
-        loadAdminData();
-        setTimeout(() => setMessage({ type: "", text: "" }), 3000);
-      } catch (err) {
-        setMessage({ type: "danger", text: "Error deleting user: " + err.message });
-      }
-    }
-  };
-
-  const handleEditUser = (user) => {
+  const handleUserEdit = (user) => {
     setSelectedUser(user);
     setUserForm({
       displayName: user.displayName || "",
-      email: user.email,
+      email: user.email || "",
       role: user.role || "member"
     });
     setShowUserModal(true);
   };
 
-  const handleSaveUser = async () => {
-    if (!selectedUser) return;
+  const handleUserSave = async () => {
     try {
-      await updateDoc(doc(db, "users", selectedUser.id), {
-        displayName: userForm.displayName,
-        email: userForm.email,
-        role: userForm.role
-      });
-      setMessage({ type: "success", text: "User updated successfully" });
-      setShowUserModal(false);
-      loadAdminData();
-      setTimeout(() => setMessage({ type: "", text: "" }), 3000);
-    } catch (err) {
-      setMessage({ type: "danger", text: "Error updating user: " + err.message });
+      if (selectedUser) {
+        await updateDoc(doc(db, "users", selectedUser.id), userForm);
+        setMessage({ type: "success", text: "User updated successfully" });
+        setShowUserModal(false);
+        loadAdminData();
+      }
+    } catch (error) {
+      setMessage({ type: "danger", text: "Error updating user: " + error.message });
     }
   };
 
-  const handleDeleteCert = async (userId, certId) => {
-    if (window.confirm("Are you sure you want to delete this certification?")) {
+  const handleUserDelete = async (userId) => {
+    if (window.confirm("Are you sure you want to delete this user?")) {
       try {
-        const userRef = doc(db, "users", userId);
-        const userDoc = await getDoc(userRef);
-        const updatedCerts = userDoc.data().certifications.filter(c => c.id !== certId);
-        await updateDoc(userRef, { certifications: updatedCerts });
-        setMessage({ type: "success", text: "Certification deleted successfully" });
+        await deleteDoc(doc(db, "users", userId));
+        setMessage({ type: "success", text: "User deleted successfully" });
         loadAdminData();
-        setTimeout(() => setMessage({ type: "", text: "" }), 3000);
-      } catch (err) {
-        setMessage({ type: "danger", text: "Error deleting certification: " + err.message });
+      } catch (error) {
+        setMessage({ type: "danger", text: "Error deleting user: " + error.message });
       }
     }
   };
 
-  const handleEditCert = (cert) => {
+  const handleCertEdit = (cert) => {
     setSelectedCert(cert);
     setCertForm({
-      title: cert.title,
-      issuer: cert.issuer,
-      earnedDate: new Date(cert.earnedDate).toISOString().split("T")[0],
+      title: cert.title || "",
+      issuer: cert.issuer || "",
+      earnedDate: cert.earnedDate || new Date().toISOString().split("T")[0],
       credentialUrl: cert.credentialUrl || "",
-      userId: cert.userId
+      userId: cert.userId || ""
     });
     setShowCertModal(true);
   };
 
-  const handleSaveCert = async () => {
-    if (!selectedCert) return;
+  const handleCertSave = async () => {
     try {
-      let badgeImageUrl = selectedCert.badgeImageUrl;
+      if (selectedCert) {
+        const updateData = { ...certForm };
 
-      // Upload image if provided
-      if (certImage) {
-        const storageRef = ref(storage, `badges/${selectedCert.userId}/${Date.now()}_${certImage.name}`);
-        await uploadBytes(storageRef, certImage);
-        badgeImageUrl = await getDownloadURL(storageRef);
+        if (certImage) {
+          const storageRef = ref(storage, `certifications/${selectedCert.id}`);
+          await uploadBytes(storageRef, certImage);
+          updateData.imageUrl = await getDownloadURL(storageRef);
+        }
+
+        await updateDoc(doc(db, "certifications", selectedCert.id), updateData);
+        setMessage({ type: "success", text: "Certification updated successfully" });
+        setShowCertModal(false);
+        setCertImage(null);
+        loadAdminData();
       }
+    } catch (error) {
+      setMessage({ type: "danger", text: "Error updating certification: " + error.message });
+    }
+  };
 
-      const userRef = doc(db, "users", certForm.userId);
-      const userDoc = await getDoc(userRef);
-      const updatedCerts = userDoc.data().certifications.map(c =>
-        c.id === selectedCert.id
-          ? {
-              ...c,
-              title: certForm.title,
-              issuer: certForm.issuer,
-              earnedDate: new Date(certForm.earnedDate).getTime(),
-              credentialUrl: certForm.credentialUrl,
-              badgeImageUrl: badgeImageUrl
-            }
-          : c
-      );
-      await updateDoc(userRef, { certifications: updatedCerts });
-      setMessage({ type: "success", text: "Certification updated successfully" });
-      setShowCertModal(false);
-      setCertImage(null);
-      loadAdminData();
-      setTimeout(() => setMessage({ type: "", text: "" }), 3000);
-    } catch (err) {
-      setMessage({ type: "danger", text: "Error updating certification: " + err.message });
+  const handleCertDelete = async (certId) => {
+    if (window.confirm("Are you sure you want to delete this certification?")) {
+      try {
+        await deleteDoc(doc(db, "certifications", certId));
+        setMessage({ type: "success", text: "Certification deleted successfully" });
+        loadAdminData();
+      } catch (error) {
+        setMessage({ type: "danger", text: "Error deleting certification: " + error.message });
+      }
     }
   };
 
   const handleLogout = async () => {
-    await logout();
-    navigate("/");
+    try {
+      await logout();
+      navigate("/");
+    } catch (error) {
+      console.error("Error logging out:", error);
+    }
   };
-
-  if (loading) {
-    return <div className="text-center py-5">Loading...</div>;
-  }
 
   if (!isAdmin) {
     return (
-      <div className="text-center py-5">
-        <h3>Access Denied</h3>
-        <p>You do not have admin privileges.</p>
-        <Button color="primary" onClick={() => navigate("/certification-dashboard")}>
-          Back to Dashboard
-        </Button>
-      </div>
+      <>
+        <WhiteNavbar />
+        <div className="wrapper" style={{ minHeight: "100vh" }}>
+          <Container style={{ paddingTop: "100px" }}>
+            <Alert color="danger">
+              <h4>Access Denied</h4>
+              <p>You do not have permission to access the admin dashboard.</p>
+              <Button color="primary" onClick={handleLogout}>
+                Return to Home
+              </Button>
+            </Alert>
+          </Container>
+        </div>
+        <FooterDefault />
+      </>
+    );
+  }
+
+  if (loading) {
+    return (
+      <>
+        <WhiteNavbar />
+        <div className="wrapper" style={{ minHeight: "100vh", paddingTop: "100px", textAlign: "center" }}>
+          <p>Loading admin dashboard...</p>
+        </div>
+      </>
     );
   }
 
   return (
     <>
       <WhiteNavbar />
-      <div style={{ display: "flex", minHeight: "calc(100vh - 70px)" }}>
-        {/* SIDEBAR NAVIGATION */}
-        <div
-          style={{
-            width: "250px",
-            backgroundColor: "#f8f9fa",
-            borderRight: "1px solid #dee2e6",
-            padding: "30px 0",
-            position: "fixed",
-            height: "calc(100vh - 70px)",
-            overflowY: "auto"
-          }}
-        >
-          <Nav vertical style={{ gap: "10px", paddingLeft: "0" }}>
-            <NavItem style={{ paddingLeft: "0" }}>
-              <NavLink
-                active={activeTab === "dashboard"}
-                onClick={() => setActiveTab("dashboard")}
-                style={{
-                  cursor: "pointer",
-                  paddingLeft: "20px",
-                  paddingRight: "20px",
-                  paddingTop: "10px",
-                  paddingBottom: "10px",
-                  color: activeTab === "dashboard" ? "#667eea" : "#666",
-                  backgroundColor: activeTab === "dashboard" ? "#f0f0ff" : "transparent",
-                  borderLeft: activeTab === "dashboard" ? "4px solid #667eea" : "4px solid transparent"
-                }}
-              >
-                <i className="fas fa-home me-2"></i> Welcome
-              </NavLink>
-            </NavItem>
-            <NavItem style={{ paddingLeft: "0" }}>
-              <NavLink
-                active={activeTab === "users"}
-                onClick={() => setActiveTab("users")}
-                style={{
-                  cursor: "pointer",
-                  paddingLeft: "20px",
-                  paddingRight: "20px",
-                  paddingTop: "10px",
-                  paddingBottom: "10px",
-                  color: activeTab === "users" ? "#667eea" : "#666",
-                  backgroundColor: activeTab === "users" ? "#f0f0ff" : "transparent",
-                  borderLeft: activeTab === "users" ? "4px solid #667eea" : "4px solid transparent"
-                }}
-              >
-                <i className="fas fa-users me-2"></i> Users
-              </NavLink>
-            </NavItem>
-            <NavItem style={{ paddingLeft: "0" }}>
-              <NavLink
-                active={activeTab === "certifications"}
-                onClick={() => setActiveTab("certifications")}
-                style={{
-                  cursor: "pointer",
-                  paddingLeft: "20px",
-                  paddingRight: "20px",
-                  paddingTop: "10px",
-                  paddingBottom: "10px",
-                  color: activeTab === "certifications" ? "#667eea" : "#666",
-                  backgroundColor: activeTab === "certifications" ? "#f0f0ff" : "transparent",
-                  borderLeft: activeTab === "certifications" ? "4px solid #667eea" : "4px solid transparent"
-                }}
-              >
-                <i className="fas fa-certificate me-2"></i> Certifications
-              </NavLink>
-            </NavItem>
-          </Nav>
-
-          <div
-            style={{
-              borderTop: "1px solid #dee2e6",
-              marginTop: "20px",
-              paddingTop: "20px",
-              paddingLeft: "20px",
-              paddingRight: "20px"
-            }}
-          >
-            <Button
-              color="danger"
-              outline
-              block
-              size="sm"
-              onClick={handleLogout}
-            >
-              <i className="fas fa-sign-out-alt me-2"></i> Logout
-            </Button>
+      <div className="wrapper">
+        <div className="main" style={{ marginTop: "60px", paddingBottom: "50px" }}>
+          <div className="page-header" style={{ marginBottom: "30px" }}>
+            <Container fluid>
+              <Row>
+                <Col md="12">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div>
+                      <h1 className="title">Admin Dashboard</h1>
+                      <p className="category">Welcome back, {adminProfile?.displayName || user.email}</p>
+                    </div>
+                    <Button color="danger" onClick={handleLogout}>
+                      <i className="now-ui-icons ui-1_lock-circle-open"></i> Logout
+                    </Button>
+                  </div>
+                </Col>
+              </Row>
+            </Container>
           </div>
-        </div>
 
-        {/* MAIN CONTENT */}
-        <div style={{ marginLeft: "250px", flex: 1, padding: "30px 20px" }}>
-          <Container fluid className="mb-5 pb-5">
-            {message.text && (
-              <Alert color={message.type} className="mb-4">
+          {message.text && (
+            <Container>
+              <Alert color={message.type} style={{ marginBottom: "20px" }}>
                 {message.text}
               </Alert>
-            )}
+            </Container>
+          )}
 
-            <TabContent activeTab={activeTab}>
-              {/* Dashboard Tab */}
-              <TabPane tabId="dashboard">
-                <div className="mt-4">
-                  <div className="mb-5">
-                    <h2 style={{ fontSize: "32px", fontWeight: "bold" }}>
-                      Welcome, <span style={{ color: "#667eea" }}>{adminProfile?.displayName || user.email}</span>
-                    </h2>
-                    <p className="text-muted" style={{ fontSize: "16px" }}>
-                      Here's an overview of your platform
-                    </p>
-                  </div>
+          {/* KPI Cards */}
+          <Container fluid>
+            <Row className="mb-4">
+              <Col lg="3" md="6" sm="12" className="mb-3">
+                <Card className="card-stats" style={{ backgroundColor: "#51cbce", borderRadius: "10px" }}>
+                  <CardBody>
+                    <Row>
+                      <Col xs="5">
+                        <div
+                          style={{
+                            width: "60px",
+                            height: "60px",
+                            borderRadius: "12px",
+                            backgroundColor: "rgba(255,255,255,0.3)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center"
+                          }}
+                        >
+                          <i
+                            className="now-ui-icons users_circle-08"
+                            style={{ fontSize: "30px", color: "white" }}
+                          ></i>
+                        </div>
+                      </Col>
+                      <Col xs="7" style={{ textAlign: "right" }}>
+                        <span style={{ color: "white", fontSize: "24px", fontWeight: "bold" }}>
+                          {stats.totalUsers}
+                        </span>
+                        <p style={{ color: "rgba(255,255,255,0.8)", marginBottom: 0 }}>Total Users</p>
+                      </Col>
+                    </Row>
+                  </CardBody>
+                </Card>
+              </Col>
 
-                  {/* Stats Row */}
-                  <Row className="mb-5">
-                    <Col md="3" sm="6" xs="12" className="mb-4">
-                      <Card>
-                        <CardBody className="text-center">
-                          <h3 className="text-primary">{stats.totalUsers}</h3>
-                          <p className="text-muted">Total Users</p>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                    <Col md="3" sm="6" xs="12" className="mb-4">
-                      <Card>
-                        <CardBody className="text-center">
-                          <h3 className="text-info">{stats.totalCertifications}</h3>
-                          <p className="text-muted">Total Certifications</p>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                    <Col md="3" sm="6" xs="12" className="mb-4">
-                      <Card>
-                        <CardBody className="text-center">
-                          <h3 className="text-success">{stats.googleUsers}</h3>
-                          <p className="text-muted">Google Auth Users</p>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                    <Col md="3" sm="6" xs="12" className="mb-4">
-                      <Card>
-                        <CardBody className="text-center">
-                          <h3 className="text-warning">{stats.emailUsers}</h3>
-                          <p className="text-muted">Email Auth Users</p>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                  </Row>
-                </div>
-              </TabPane>
+              <Col lg="3" md="6" sm="12" className="mb-3">
+                <Card className="card-stats" style={{ backgroundColor: "#6f42c1", borderRadius: "10px" }}>
+                  <CardBody>
+                    <Row>
+                      <Col xs="5">
+                        <div
+                          style={{
+                            width: "60px",
+                            height: "60px",
+                            borderRadius: "12px",
+                            backgroundColor: "rgba(255,255,255,0.3)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center"
+                          }}
+                        >
+                          <i
+                            className="now-ui-icons education_paper"
+                            style={{ fontSize: "30px", color: "white" }}
+                          ></i>
+                        </div>
+                      </Col>
+                      <Col xs="7" style={{ textAlign: "right" }}>
+                        <span style={{ color: "white", fontSize: "24px", fontWeight: "bold" }}>
+                          {stats.totalCertifications}
+                        </span>
+                        <p style={{ color: "rgba(255,255,255,0.8)", marginBottom: 0 }}>Certifications</p>
+                      </Col>
+                    </Row>
+                  </CardBody>
+                </Card>
+              </Col>
 
-              {/* Users Tab */}
-              <TabPane tabId="users">
-                <div className="mt-4">
-                  {users.length === 0 ? (
-                    <p className="text-muted">No users yet</p>
-                  ) : (
-                    <Table striped responsive>
-                      <thead>
-                        <tr>
-                          <th>Email</th>
-                          <th>Name</th>
-                          <th>Role</th>
-                          <th>Certifications</th>
-                          <th>Joined</th>
-                          <th>Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {users.map((usr) => (
-                          <tr key={usr.id}>
-                            <td>{usr.email}</td>
-                            <td>{usr.displayName || "N/A"}</td>
-                            <td>
-                              {usr.email === SUPER_ADMIN_EMAIL ? (
-                                <BadgeUI color="danger">Super Admin</BadgeUI>
-                              ) : usr.role === "admin" ? (
-                                <BadgeUI color="warning">Admin</BadgeUI>
-                              ) : (
-                                <BadgeUI color="secondary">Member</BadgeUI>
-                              )}
-                            </td>
-                            <td>{usr.certCount}</td>
-                            <td>{usr.createdAt ? new Date(usr.createdAt.seconds * 1000).toLocaleDateString() : "N/A"}</td>
-                            <td>
-                              <Button
-                                size="sm"
-                                color="primary"
-                                outline
-                                onClick={() => handleEditUser(usr)}
-                                className="me-2"
-                              >
-                                Edit
-                              </Button>
-                              {usr.email !== SUPER_ADMIN_EMAIL && (
-                                <Button
-                                  size="sm"
-                                  color="danger"
-                                  outline
-                                  onClick={() => handleDeleteUser(usr.id)}
-                                >
-                                  Delete
-                                </Button>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </Table>
-                  )}
-                </div>
-              </TabPane>
+              <Col lg="3" md="6" sm="12" className="mb-3">
+                <Card className="card-stats" style={{ backgroundColor: "#0066CC", borderRadius: "10px" }}>
+                  <CardBody>
+                    <Row>
+                      <Col xs="5">
+                        <div
+                          style={{
+                            width: "60px",
+                            height: "60px",
+                            borderRadius: "12px",
+                            backgroundColor: "rgba(255,255,255,0.3)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center"
+                          }}
+                        >
+                          <i
+                            className="now-ui-icons tech_mobile"
+                            style={{ fontSize: "30px", color: "white" }}
+                          ></i>
+                        </div>
+                      </Col>
+                      <Col xs="7" style={{ textAlign: "right" }}>
+                        <span style={{ color: "white", fontSize: "24px", fontWeight: "bold" }}>
+                          {stats.googleUsers}
+                        </span>
+                        <p style={{ color: "rgba(255,255,255,0.8)", marginBottom: 0 }}>Google Auth</p>
+                      </Col>
+                    </Row>
+                  </CardBody>
+                </Card>
+              </Col>
 
-              {/* Certifications Tab */}
-              <TabPane tabId="certifications">
-                <div className="mt-4">
-                  {certifications.length === 0 ? (
-                    <p className="text-muted">No certifications yet</p>
-                  ) : (
-                    <Table striped responsive>
-                      <thead>
-                        <tr>
-                          <th>Title</th>
-                          <th>Issuer</th>
-                          <th>User</th>
-                          <th>Date Earned</th>
-                          <th>Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {certifications.map((cert, idx) => (
-                          <tr key={idx}>
-                            <td>{cert.title}</td>
-                            <td>{cert.issuer}</td>
-                            <td>{cert.userName}</td>
-                            <td>{new Date(cert.earnedDate).toLocaleDateString()}</td>
-                            <td>
-                              <Button
-                                size="sm"
-                                color="primary"
-                                outline
-                                onClick={() => handleEditCert(cert)}
-                                className="me-2"
-                              >
-                                Edit
-                              </Button>
-                              <Button
-                                size="sm"
-                                color="danger"
-                                outline
-                                onClick={() => handleDeleteCert(cert.userId, cert.id)}
-                              >
-                                Delete
-                              </Button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </Table>
-                  )}
-                </div>
-              </TabPane>
-            </TabContent>
+              <Col lg="3" md="6" sm="12" className="mb-3">
+                <Card className="card-stats" style={{ backgroundColor: "#28A745", borderRadius: "10px" }}>
+                  <CardBody>
+                    <Row>
+                      <Col xs="5">
+                        <div
+                          style={{
+                            width: "60px",
+                            height: "60px",
+                            borderRadius: "12px",
+                            backgroundColor: "rgba(255,255,255,0.3)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center"
+                          }}
+                        >
+                          <i
+                            className="now-ui-icons ui-1_email-85"
+                            style={{ fontSize: "30px", color: "white" }}
+                          ></i>
+                        </div>
+                      </Col>
+                      <Col xs="7" style={{ textAlign: "right" }}>
+                        <span style={{ color: "white", fontSize: "24px", fontWeight: "bold" }}>
+                          {stats.emailUsers}
+                        </span>
+                        <p style={{ color: "rgba(255,255,255,0.8)", marginBottom: 0 }}>Email Auth</p>
+                      </Col>
+                    </Row>
+                  </CardBody>
+                </Card>
+              </Col>
+            </Row>
+          </Container>
+
+          {/* Tabs for Users and Certifications */}
+          <Container fluid>
+            <Card>
+              <CardHeader>
+                <Nav tabs>
+                  <NavItem>
+                    <NavLink
+                      href="#pablo"
+                      active={activeTab === "dashboard"}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setActiveTab("dashboard");
+                      }}
+                    >
+                      Dashboard
+                    </NavLink>
+                  </NavItem>
+                  <NavItem>
+                    <NavLink
+                      href="#pablo"
+                      active={activeTab === "users"}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setActiveTab("users");
+                      }}
+                    >
+                      Users Management
+                    </NavLink>
+                  </NavItem>
+                  <NavItem>
+                    <NavLink
+                      href="#pablo"
+                      active={activeTab === "certifications"}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setActiveTab("certifications");
+                      }}
+                    >
+                      Certifications Management
+                    </NavLink>
+                  </NavItem>
+                </Nav>
+              </CardHeader>
+              <CardBody>
+                <TabContent activeTab={activeTab}>
+                  {/* Dashboard Tab */}
+                  <TabPane tabId="dashboard">
+                    <Row>
+                      <Col md="12">
+                        <Card>
+                          <CardHeader>
+                            <h4>System Overview</h4>
+                          </CardHeader>
+                          <CardBody>
+                            <Row>
+                              <Col md="6">
+                                <h5>Quick Stats</h5>
+                                <ul style={{ listStyle: "none", padding: 0 }}>
+                                  <li style={{ padding: "10px 0", borderBottom: "1px solid #eee" }}>
+                                    <strong>Total Users:</strong> {stats.totalUsers}
+                                  </li>
+                                  <li style={{ padding: "10px 0", borderBottom: "1px solid #eee" }}>
+                                    <strong>Total Certifications:</strong> {stats.totalCertifications}
+                                  </li>
+                                  <li style={{ padding: "10px 0", borderBottom: "1px solid #eee" }}>
+                                    <strong>Google OAuth Users:</strong> {stats.googleUsers}
+                                  </li>
+                                  <li style={{ padding: "10px 0" }}>
+                                    <strong>Email Auth Users:</strong> {stats.emailUsers}
+                                  </li>
+                                </ul>
+                              </Col>
+                              <Col md="6">
+                                <h5>Recent Activity</h5>
+                                <p style={{ color: "#666" }}>
+                                  <i className="now-ui-icons ui-1_check"></i> {stats.totalUsers} registered users
+                                </p>
+                                <p style={{ color: "#666" }}>
+                                  <i className="now-ui-icons ui-1_check"></i> {stats.totalCertifications} certifications added
+                                </p>
+                                <p style={{ color: "#666" }}>
+                                  <i className="now-ui-icons ui-1_check"></i> Admin dashboard active
+                                </p>
+                              </Col>
+                            </Row>
+                          </CardBody>
+                        </Card>
+                      </Col>
+                    </Row>
+                  </TabPane>
+
+                  {/* Users Tab */}
+                  <TabPane tabId="users">
+                    <Row>
+                      <Col md="12">
+                        <div style={{ overflowX: "auto" }}>
+                          <Table striped hover responsive>
+                            <thead>
+                              <tr style={{ backgroundColor: "#f8f9fa" }}>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Auth Method</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {users.map((userItem) => (
+                                <tr key={userItem.id}>
+                                  <td>
+                                    <strong>{userItem.displayName || "N/A"}</strong>
+                                  </td>
+                                  <td>{userItem.email}</td>
+                                  <td>
+                                    <BadgeUI color={userItem.authMethod === "google" ? "info" : "success"}>
+                                      {userItem.authMethod === "google" ? "Google" : "Email"}
+                                    </BadgeUI>
+                                  </td>
+                                  <td>
+                                    <BadgeUI color={userItem.role === "admin" ? "danger" : "primary"}>
+                                      {userItem.role || "member"}
+                                    </BadgeUI>
+                                  </td>
+                                  <td>{userItem.createdAt ? new Date(userItem.createdAt).toLocaleDateString() : "N/A"}</td>
+                                  <td>
+                                    <Button
+                                      size="sm"
+                                      color="warning"
+                                      onClick={() => handleUserEdit(userItem)}
+                                      style={{ marginRight: "5px" }}
+                                    >
+                                      <i className="now-ui-icons ui-2_settings-90"></i> Edit
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      color="danger"
+                                      onClick={() => handleUserDelete(userItem.id)}
+                                    >
+                                      <i className="now-ui-icons ui-1_trash"></i> Delete
+                                    </Button>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </Table>
+                        </div>
+                      </Col>
+                    </Row>
+                  </TabPane>
+
+                  {/* Certifications Tab */}
+                  <TabPane tabId="certifications">
+                    <Row>
+                      <Col md="12">
+                        <div style={{ overflowX: "auto" }}>
+                          <Table striped hover responsive>
+                            <thead>
+                              <tr style={{ backgroundColor: "#f8f9fa" }}>
+                                <th>Title</th>
+                                <th>Issuer</th>
+                                <th>User</th>
+                                <th>Earned Date</th>
+                                <th>Credential</th>
+                                <th>Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {certifications.map((cert) => {
+                                const certUser = users.find(u => u.id === cert.userId);
+                                return (
+                                  <tr key={cert.id}>
+                                    <td>
+                                      <strong>{cert.title || "N/A"}</strong>
+                                    </td>
+                                    <td>{cert.issuer || "N/A"}</td>
+                                    <td>{certUser?.displayName || certUser?.email || "Unknown"}</td>
+                                    <td>{cert.earnedDate ? new Date(cert.earnedDate).toLocaleDateString() : "N/A"}</td>
+                                    <td>
+                                      {cert.credentialUrl ? (
+                                        <a href={cert.credentialUrl} target="_blank" rel="noopener noreferrer">
+                                          <BadgeUI color="info">View</BadgeUI>
+                                        </a>
+                                      ) : (
+                                        <BadgeUI color="secondary">None</BadgeUI>
+                                      )}
+                                    </td>
+                                    <td>
+                                      <Button
+                                        size="sm"
+                                        color="warning"
+                                        onClick={() => handleCertEdit(cert)}
+                                        style={{ marginRight: "5px" }}
+                                      >
+                                        <i className="now-ui-icons ui-2_settings-90"></i> Edit
+                                      </Button>
+                                      <Button
+                                        size="sm"
+                                        color="danger"
+                                        onClick={() => handleCertDelete(cert.id)}
+                                      >
+                                        <i className="now-ui-icons ui-1_trash"></i> Delete
+                                      </Button>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </Table>
+                        </div>
+                      </Col>
+                    </Row>
+                  </TabPane>
+                </TabContent>
+              </CardBody>
+            </Card>
           </Container>
         </div>
       </div>
 
-      {/* Edit User Modal */}
-      <Modal isOpen={showUserModal} toggle={() => setShowUserModal(false)}>
+      {/* User Edit Modal */}
+      <Modal isOpen={showUserModal} toggle={() => setShowUserModal(false)} size="lg">
         <ModalHeader toggle={() => setShowUserModal(false)}>
           Edit User
         </ModalHeader>
@@ -578,6 +673,7 @@ export default function AdminDashboard() {
                 id="email"
                 value={userForm.email}
                 onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
+                disabled
               />
             </FormGroup>
             <FormGroup>
@@ -599,14 +695,14 @@ export default function AdminDashboard() {
           <Button color="secondary" onClick={() => setShowUserModal(false)}>
             Cancel
           </Button>
-          <Button color="primary" onClick={handleSaveUser}>
-            Save
+          <Button color="primary" onClick={handleUserSave}>
+            Save Changes
           </Button>
         </ModalFooter>
       </Modal>
 
-      {/* Edit Certification Modal */}
-      <Modal isOpen={showCertModal} toggle={() => setShowCertModal(false)}>
+      {/* Certification Edit Modal */}
+      <Modal isOpen={showCertModal} toggle={() => setShowCertModal(false)} size="lg">
         <ModalHeader toggle={() => setShowCertModal(false)}>
           Edit Certification
         </ModalHeader>
@@ -625,21 +721,15 @@ export default function AdminDashboard() {
             <FormGroup>
               <Label for="issuer">Issuer</Label>
               <Input
-                type="select"
+                type="text"
                 name="issuer"
                 id="issuer"
                 value={certForm.issuer}
                 onChange={(e) => setCertForm({ ...certForm, issuer: e.target.value })}
-              >
-                <option value="">Select issuer</option>
-                <option value="Google">Google Cloud</option>
-                <option value="Salesforce">Salesforce</option>
-                <option value="Scrum.org">Scrum.org</option>
-                <option value="Other">Other</option>
-              </Input>
+              />
             </FormGroup>
             <FormGroup>
-              <Label for="earnedDate">Date Earned</Label>
+              <Label for="earnedDate">Earned Date</Label>
               <Input
                 type="date"
                 name="earnedDate"
@@ -659,19 +749,14 @@ export default function AdminDashboard() {
               />
             </FormGroup>
             <FormGroup>
-              <Label for="badgeImage">Badge Image (optional)</Label>
+              <Label for="certImage">Certificate Image</Label>
               <Input
                 type="file"
-                name="badgeImage"
-                id="badgeImage"
+                name="certImage"
+                id="certImage"
                 accept="image/*"
                 onChange={(e) => setCertImage(e.target.files[0])}
               />
-              {certImage && (
-                <small className="text-success d-block mt-2">
-                  ✓ Image selected: {certImage.name}
-                </small>
-              )}
             </FormGroup>
           </Form>
         </ModalBody>
@@ -679,8 +764,8 @@ export default function AdminDashboard() {
           <Button color="secondary" onClick={() => setShowCertModal(false)}>
             Cancel
           </Button>
-          <Button color="primary" onClick={handleSaveCert}>
-            Save
+          <Button color="primary" onClick={handleCertSave}>
+            Save Changes
           </Button>
         </ModalFooter>
       </Modal>
