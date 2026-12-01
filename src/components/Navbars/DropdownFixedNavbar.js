@@ -284,7 +284,7 @@ function DropdownFixedNavbar() {
             <Nav className="ml-auto" navbar style={{ marginRight: "30px" }}>
               <NavItem style={{ marginRight: "30px" }}>
                 <a
-                  href="/login-page"
+                  href="/certification-login"
                   className="nav-link"
                   style={{
                     padding: "12px 15px",
