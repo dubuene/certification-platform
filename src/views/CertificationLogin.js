@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
-import { auth, googleProvider, microsoftProvider } from "config/firebaseConfig";
+import { auth, googleProvider } from "config/firebaseConfig";
 import { Button, Card, CardBody, Container, Form, FormGroup, Input, Label, Row, Col, Alert } from "reactstrap";
 
 export default function CertificationLogin() {
@@ -24,16 +24,6 @@ export default function CertificationLogin() {
     setLoading(false);
   };
 
-  const handleMicrosoftSignIn = async () => {
-    setLoading(true);
-    try {
-      await signInWithPopup(auth, microsoftProvider);
-      navigate("/certification-dashboard");
-    } catch (err) {
-      setError(err.message);
-    }
-    setLoading(false);
-  };
 
   const handleEmailAuth = async (e) => {
     e.preventDefault();
@@ -154,21 +144,11 @@ export default function CertificationLogin() {
                 <Button
                   color="light"
                   block
-                  className="mb-3 border"
+                  className="mb-4 border"
                   onClick={handleGoogleSignIn}
                   disabled={loading}
                 >
                   <i className="fab fa-google mr-2"></i> Google
-                </Button>
-
-                <Button
-                  color="light"
-                  block
-                  className="mb-4 border"
-                  onClick={handleMicrosoftSignIn}
-                  disabled={loading}
-                >
-                  <i className="fab fa-microsoft mr-2"></i> Microsoft
                 </Button>
 
                 <div className="text-center">
