@@ -36,7 +36,8 @@ import {
   query,
   where
 } from "firebase/firestore";
-import { db } from "config/firebaseConfig";
+import { db, storage } from "config/firebaseConfig";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import WhiteNavbar from "components/Navbars/WhiteNavbar";
 import FooterDefault from "components/Footers/FooterDefault";
 
@@ -68,6 +69,7 @@ export default function AdminDashboard() {
     credentialUrl: "",
     userId: ""
   });
+  const [certImage, setCertImage] = useState(null);
   const [message, setMessage] = useState({ type: "", text: "" });
   const [adminProfile, setAdminProfile] = useState(null);
 
@@ -220,6 +222,15 @@ export default function AdminDashboard() {
   const handleSaveCert = async () => {
     if (!selectedCert) return;
     try {
+      let badgeImageUrl = selectedCert.badgeImageUrl;
+
+      // Upload image if provided
+      if (certImage) {
+        const storageRef = ref(storage, `badges/${selectedCert.userId}/${Date.now()}_${certImage.name}`);
+        await uploadBytes(storageRef, certImage);
+        badgeImageUrl = await getDownloadURL(storageRef);
+      }
+
       const userRef = doc(db, "users", certForm.userId);
       const userDoc = await getDoc(userRef);
       const updatedCerts = userDoc.data().certifications.map(c =>
@@ -229,13 +240,15 @@ export default function AdminDashboard() {
               title: certForm.title,
               issuer: certForm.issuer,
               earnedDate: new Date(certForm.earnedDate).getTime(),
-              credentialUrl: certForm.credentialUrl
+              credentialUrl: certForm.credentialUrl,
+              badgeImageUrl: badgeImageUrl
             }
           : c
       );
       await updateDoc(userRef, { certifications: updatedCerts });
       setMessage({ type: "success", text: "Certification updated successfully" });
       setShowCertModal(false);
+      setCertImage(null);
       loadAdminData();
       setTimeout(() => setMessage({ type: "", text: "" }), 3000);
     } catch (err) {
@@ -360,13 +373,14 @@ export default function AdminDashboard() {
 
         {/* MAIN CONTENT */}
         <div style={{ marginLeft: "250px", flex: 1, padding: "30px 20px" }}>
-              {message.text && (
-            <Alert color={message.type} className="mb-4">
-              {message.text}
-            </Alert>
-          )}
+          <Container fluid className="mb-5 pb-5">
+            {message.text && (
+              <Alert color={message.type} className="mb-4">
+                {message.text}
+              </Alert>
+            )}
 
-          <TabContent activeTab={activeTab}>
+            <TabContent activeTab={activeTab}>
               {/* Dashboard Tab */}
               <TabPane tabId="dashboard">
                 <div className="mt-4">
@@ -622,6 +636,21 @@ export default function AdminDashboard() {
                 value={certForm.credentialUrl}
                 onChange={(e) => setCertForm({ ...certForm, credentialUrl: e.target.value })}
               />
+            </FormGroup>
+            <FormGroup>
+              <Label for="badgeImage">Badge Image (optional)</Label>
+              <Input
+                type="file"
+                name="badgeImage"
+                id="badgeImage"
+                accept="image/*"
+                onChange={(e) => setCertImage(e.target.files[0])}
+              />
+              {certImage && (
+                <small className="text-success d-block mt-2">
+                  ✓ Image selected: {certImage.name}
+                </small>
+              )}
             </FormGroup>
           </Form>
         </ModalBody>
