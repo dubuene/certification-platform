@@ -117,6 +117,16 @@ export default function CertificationDashboard() {
               >
                 View Profile
               </Button>
+              {user.email === "dubeune@gmail.com" && (
+                <Button
+                  color="warning"
+                  outline
+                  onClick={() => navigate("/admin")}
+                  className="mr-2"
+                >
+                  <i className="fas fa-cog mr-2"></i>Admin
+                </Button>
+              )}
               <Button
                 color="danger"
                 outline

@@ -1,12 +1,45 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, Container, Row, Col, Card, CardBody } from "reactstrap";
+import { Button, Container, Row, Col, Card, CardBody, Nav, Navbar, NavbarBrand, NavbarToggler, Collapse } from "reactstrap";
+import { useState } from "react";
 
 export default function CertificationLanding() {
   const navigate = useNavigate();
+  const [isOpen, setIsOpen] = useState(false);
+  const toggle = () => setIsOpen(!isOpen);
 
   return (
     <div style={{ backgroundColor: "#fff" }}>
+      {/* NAVBAR */}
+      <Navbar color="light" light sticky="top" expand="md" className="shadow-sm">
+        <Container>
+          <NavbarBrand href="/" style={{ fontSize: "24px", fontWeight: "bold", color: "#667eea" }}>
+            CertHub
+          </NavbarBrand>
+          <NavbarToggler onClick={toggle} />
+          <Collapse isOpen={isOpen} navbar>
+            <Nav className="ms-auto" navbar>
+              <div className="d-flex gap-2">
+                <Button
+                  color="secondary"
+                  outline
+                  onClick={() => navigate("/certification-login")}
+                  className="me-2"
+                >
+                  Login
+                </Button>
+                <Button
+                  color="primary"
+                  onClick={() => navigate("/certification-login")}
+                >
+                  Sign Up
+                </Button>
+              </div>
+            </Nav>
+          </Collapse>
+        </Container>
+      </Navbar>
+
       {/* HERO SECTION */}
       <div
         style={{
@@ -16,7 +49,8 @@ export default function CertificationLanding() {
           alignItems: "center",
           justifyContent: "center",
           position: "relative",
-          overflow: "hidden"
+          overflow: "hidden",
+          paddingTop: "60px"
         }}
       >
         <div
