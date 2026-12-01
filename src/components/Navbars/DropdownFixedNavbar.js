@@ -299,7 +299,7 @@ function DropdownFixedNavbar() {
               </NavItem>
               <NavItem>
                 <a
-                  href="/sign-up"
+                  href="https://localhost/sign-up"
                   className="nav-link"
                   style={{
                     padding: "12px 15px",
