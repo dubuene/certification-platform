@@ -2,9 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Button,
-  Container,
-  Row,
-  Col,
   Card,
   CardBody,
   CardHeader,
@@ -24,7 +21,9 @@ import {
   NavLink,
   TabContent,
   TabPane,
-  Alert
+  Alert,
+  Row,
+  Col
 } from "reactstrap";
 import { useAuth } from "context/AuthContext";
 import {
@@ -51,6 +50,7 @@ export default function AdminDashboard() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("dashboard");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [users, setUsers] = useState([]);
   const [certifications, setCertifications] = useState([]);
   const [stats, setStats] = useState({
@@ -107,7 +107,6 @@ export default function AdminDashboard() {
   const loadAdminData = async () => {
     try {
       setLoading(true);
-
       const usersSnapshot = await getDocs(collection(db, "users"));
       const usersData = usersSnapshot.docs.map(doc => ({
         id: doc.id,
@@ -233,16 +232,14 @@ export default function AdminDashboard() {
     return (
       <>
         <WhiteNavbar />
-        <div className="wrapper" style={{ minHeight: "100vh" }}>
-          <Container style={{ paddingTop: "100px" }}>
-            <Alert color="danger">
-              <h4>Access Denied</h4>
-              <p>You do not have permission to access the admin dashboard.</p>
-              <Button color="primary" onClick={handleLogout}>
-                Return to Home
-              </Button>
-            </Alert>
-          </Container>
+        <div style={{ marginTop: "60px", padding: "30px" }}>
+          <Alert color="danger">
+            <h4>Access Denied</h4>
+            <p>You do not have permission to access the admin dashboard.</p>
+            <Button color="primary" onClick={handleLogout}>
+              Return to Home
+            </Button>
+          </Alert>
         </div>
         <FooterDefault />
       </>
@@ -253,7 +250,7 @@ export default function AdminDashboard() {
     return (
       <>
         <WhiteNavbar />
-        <div className="wrapper" style={{ minHeight: "100vh", paddingTop: "100px", textAlign: "center" }}>
+        <div style={{ marginTop: "60px", padding: "30px", textAlign: "center" }}>
           <p>Loading admin dashboard...</p>
         </div>
       </>
@@ -263,64 +260,147 @@ export default function AdminDashboard() {
   return (
     <>
       <WhiteNavbar />
-      <div className="wrapper">
-        <div className="main" style={{ marginTop: "60px", paddingBottom: "50px" }}>
-          <div className="page-header" style={{ marginBottom: "30px" }}>
-            <Container fluid>
-              <Row>
-                <Col md="12">
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <div>
-                      <h1 className="title">Admin Dashboard</h1>
-                      <p className="category">Welcome back, {adminProfile?.displayName || user.email}</p>
-                    </div>
-                    <Button color="danger" onClick={handleLogout}>
-                      <i className="now-ui-icons ui-1_lock-circle-open"></i> Logout
-                    </Button>
-                  </div>
-                </Col>
-              </Row>
-            </Container>
+      <div style={{ display: "flex", marginTop: "60px", minHeight: "calc(100vh - 60px)" }}>
+        {/* Sidebar */}
+        <div
+          style={{
+            width: sidebarOpen ? "250px" : "0px",
+            backgroundColor: "#1a1a2e",
+            color: "white",
+            padding: sidebarOpen ? "20px" : "0",
+            transition: "width 0.3s ease, padding 0.3s ease",
+            overflow: "hidden",
+            borderRight: "1px solid #e9ecef",
+            flexShrink: 0
+          }}
+        >
+          <h5 style={{ marginBottom: "25px", marginTop: 0, color: "white" }}>Navigation</h5>
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            <a
+              href="#pablo"
+              onClick={(e) => {
+                e.preventDefault();
+                setActiveTab("dashboard");
+              }}
+              style={{
+                padding: "12px 15px",
+                borderRadius: "6px",
+                backgroundColor: activeTab === "dashboard" ? "#51cbce" : "transparent",
+                color: "white",
+                textDecoration: "none",
+                cursor: "pointer",
+                transition: "background-color 0.2s"
+              }}
+            >
+              <i className="now-ui-icons design_app" style={{ marginRight: "10px" }}></i> Dashboard
+            </a>
+            <a
+              href="#pablo"
+              onClick={(e) => {
+                e.preventDefault();
+                setActiveTab("users");
+              }}
+              style={{
+                padding: "12px 15px",
+                borderRadius: "6px",
+                backgroundColor: activeTab === "users" ? "#51cbce" : "transparent",
+                color: "white",
+                textDecoration: "none",
+                cursor: "pointer",
+                transition: "background-color 0.2s"
+              }}
+            >
+              <i className="now-ui-icons users_circle-08" style={{ marginRight: "10px" }}></i> Users
+            </a>
+            <a
+              href="#pablo"
+              onClick={(e) => {
+                e.preventDefault();
+                setActiveTab("certifications");
+              }}
+              style={{
+                padding: "12px 15px",
+                borderRadius: "6px",
+                backgroundColor: activeTab === "certifications" ? "#51cbce" : "transparent",
+                color: "white",
+                textDecoration: "none",
+                cursor: "pointer",
+                transition: "background-color 0.2s"
+              }}
+            >
+              <i className="now-ui-icons education_paper" style={{ marginRight: "10px" }}></i> Certifications
+            </a>
+          </div>
+        </div>
+
+        {/* Main Content */}
+        <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+          {/* Header */}
+          <div
+            style={{
+              backgroundColor: "white",
+              borderBottom: "1px solid #e9ecef",
+              padding: "15px 30px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              height: "auto"
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "15px" }}>
+              <Button
+                color="link"
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                style={{ padding: 0, color: "#1a1a2e" }}
+              >
+                <i className="now-ui-icons ui-1_align-center-h" style={{ fontSize: "20px" }}></i>
+              </Button>
+              <div>
+                <h5 style={{ margin: 0, color: "#1a1a2e", fontSize: "16px" }}>Admin Dashboard</h5>
+                <p style={{ margin: 0, fontSize: "11px", color: "#8898aa" }}>
+                  Welcome back, {adminProfile?.displayName || user.email}
+                </p>
+              </div>
+            </div>
+            <Button color="danger" onClick={handleLogout} size="sm">
+              <i className="now-ui-icons ui-1_lock-circle-open"></i> Logout
+            </Button>
           </div>
 
-          {message.text && (
-            <Container>
+          {/* Page Content */}
+          <div style={{ flex: 1, padding: "30px", overflowY: "auto" }}>
+            {message.text && (
               <Alert color={message.type} style={{ marginBottom: "20px" }}>
                 {message.text}
               </Alert>
-            </Container>
-          )}
+            )}
 
-          {/* KPI Cards */}
-          <Container fluid>
+            {/* KPI Cards */}
             <Row className="mb-4">
               <Col lg="3" md="6" sm="12" className="mb-3">
-                <Card className="card-stats" style={{ backgroundColor: "#51cbce", borderRadius: "10px" }}>
+                <Card style={{ backgroundColor: "#51cbce", borderRadius: "10px", border: "none" }}>
                   <CardBody>
                     <Row>
                       <Col xs="5">
                         <div
                           style={{
-                            width: "60px",
-                            height: "60px",
-                            borderRadius: "12px",
+                            width: "50px",
+                            height: "50px",
+                            borderRadius: "10px",
                             backgroundColor: "rgba(255,255,255,0.3)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center"
                           }}
                         >
-                          <i
-                            className="now-ui-icons users_circle-08"
-                            style={{ fontSize: "30px", color: "white" }}
-                          ></i>
+                          <i className="now-ui-icons users_circle-08" style={{ fontSize: "26px", color: "white" }}></i>
                         </div>
                       </Col>
                       <Col xs="7" style={{ textAlign: "right" }}>
-                        <span style={{ color: "white", fontSize: "24px", fontWeight: "bold" }}>
+                        <span style={{ color: "white", fontSize: "22px", fontWeight: "bold" }}>
                           {stats.totalUsers}
                         </span>
-                        <p style={{ color: "rgba(255,255,255,0.8)", marginBottom: 0 }}>Total Users</p>
+                        <p style={{ color: "rgba(255,255,255,0.9)", marginBottom: 0, fontSize: "12px" }}>Total Users</p>
                       </Col>
                     </Row>
                   </CardBody>
@@ -328,32 +408,29 @@ export default function AdminDashboard() {
               </Col>
 
               <Col lg="3" md="6" sm="12" className="mb-3">
-                <Card className="card-stats" style={{ backgroundColor: "#6f42c1", borderRadius: "10px" }}>
+                <Card style={{ backgroundColor: "#6f42c1", borderRadius: "10px", border: "none" }}>
                   <CardBody>
                     <Row>
                       <Col xs="5">
                         <div
                           style={{
-                            width: "60px",
-                            height: "60px",
-                            borderRadius: "12px",
+                            width: "50px",
+                            height: "50px",
+                            borderRadius: "10px",
                             backgroundColor: "rgba(255,255,255,0.3)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center"
                           }}
                         >
-                          <i
-                            className="now-ui-icons education_paper"
-                            style={{ fontSize: "30px", color: "white" }}
-                          ></i>
+                          <i className="now-ui-icons education_paper" style={{ fontSize: "26px", color: "white" }}></i>
                         </div>
                       </Col>
                       <Col xs="7" style={{ textAlign: "right" }}>
-                        <span style={{ color: "white", fontSize: "24px", fontWeight: "bold" }}>
+                        <span style={{ color: "white", fontSize: "22px", fontWeight: "bold" }}>
                           {stats.totalCertifications}
                         </span>
-                        <p style={{ color: "rgba(255,255,255,0.8)", marginBottom: 0 }}>Certifications</p>
+                        <p style={{ color: "rgba(255,255,255,0.9)", marginBottom: 0, fontSize: "12px" }}>Certifications</p>
                       </Col>
                     </Row>
                   </CardBody>
@@ -361,32 +438,29 @@ export default function AdminDashboard() {
               </Col>
 
               <Col lg="3" md="6" sm="12" className="mb-3">
-                <Card className="card-stats" style={{ backgroundColor: "#0066CC", borderRadius: "10px" }}>
+                <Card style={{ backgroundColor: "#0066CC", borderRadius: "10px", border: "none" }}>
                   <CardBody>
                     <Row>
                       <Col xs="5">
                         <div
                           style={{
-                            width: "60px",
-                            height: "60px",
-                            borderRadius: "12px",
+                            width: "50px",
+                            height: "50px",
+                            borderRadius: "10px",
                             backgroundColor: "rgba(255,255,255,0.3)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center"
                           }}
                         >
-                          <i
-                            className="now-ui-icons tech_mobile"
-                            style={{ fontSize: "30px", color: "white" }}
-                          ></i>
+                          <i className="now-ui-icons tech_mobile" style={{ fontSize: "26px", color: "white" }}></i>
                         </div>
                       </Col>
                       <Col xs="7" style={{ textAlign: "right" }}>
-                        <span style={{ color: "white", fontSize: "24px", fontWeight: "bold" }}>
+                        <span style={{ color: "white", fontSize: "22px", fontWeight: "bold" }}>
                           {stats.googleUsers}
                         </span>
-                        <p style={{ color: "rgba(255,255,255,0.8)", marginBottom: 0 }}>Google Auth</p>
+                        <p style={{ color: "rgba(255,255,255,0.9)", marginBottom: 0, fontSize: "12px" }}>Google Auth</p>
                       </Col>
                     </Row>
                   </CardBody>
@@ -394,42 +468,37 @@ export default function AdminDashboard() {
               </Col>
 
               <Col lg="3" md="6" sm="12" className="mb-3">
-                <Card className="card-stats" style={{ backgroundColor: "#28A745", borderRadius: "10px" }}>
+                <Card style={{ backgroundColor: "#28A745", borderRadius: "10px", border: "none" }}>
                   <CardBody>
                     <Row>
                       <Col xs="5">
                         <div
                           style={{
-                            width: "60px",
-                            height: "60px",
-                            borderRadius: "12px",
+                            width: "50px",
+                            height: "50px",
+                            borderRadius: "10px",
                             backgroundColor: "rgba(255,255,255,0.3)",
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center"
                           }}
                         >
-                          <i
-                            className="now-ui-icons ui-1_email-85"
-                            style={{ fontSize: "30px", color: "white" }}
-                          ></i>
+                          <i className="now-ui-icons ui-1_email-85" style={{ fontSize: "26px", color: "white" }}></i>
                         </div>
                       </Col>
                       <Col xs="7" style={{ textAlign: "right" }}>
-                        <span style={{ color: "white", fontSize: "24px", fontWeight: "bold" }}>
+                        <span style={{ color: "white", fontSize: "22px", fontWeight: "bold" }}>
                           {stats.emailUsers}
                         </span>
-                        <p style={{ color: "rgba(255,255,255,0.8)", marginBottom: 0 }}>Email Auth</p>
+                        <p style={{ color: "rgba(255,255,255,0.9)", marginBottom: 0, fontSize: "12px" }}>Email Auth</p>
                       </Col>
                     </Row>
                   </CardBody>
                 </Card>
               </Col>
             </Row>
-          </Container>
 
-          {/* Tabs for Users and Certifications */}
-          <Container fluid>
+            {/* Tabs */}
             <Card>
               <CardHeader>
                 <Nav tabs>
@@ -454,7 +523,7 @@ export default function AdminDashboard() {
                         setActiveTab("users");
                       }}
                     >
-                      Users Management
+                      Users
                     </NavLink>
                   </NavItem>
                   <NavItem>
@@ -466,7 +535,7 @@ export default function AdminDashboard() {
                         setActiveTab("certifications");
                       }}
                     >
-                      Certifications Management
+                      Certifications
                     </NavLink>
                   </NavItem>
                 </Nav>
@@ -500,18 +569,6 @@ export default function AdminDashboard() {
                                   </li>
                                 </ul>
                               </Col>
-                              <Col md="6">
-                                <h5>Recent Activity</h5>
-                                <p style={{ color: "#666" }}>
-                                  <i className="now-ui-icons ui-1_check"></i> {stats.totalUsers} registered users
-                                </p>
-                                <p style={{ color: "#666" }}>
-                                  <i className="now-ui-icons ui-1_check"></i> {stats.totalCertifications} certifications added
-                                </p>
-                                <p style={{ color: "#666" }}>
-                                  <i className="now-ui-icons ui-1_check"></i> Admin dashboard active
-                                </p>
-                              </Col>
                             </Row>
                           </CardBody>
                         </Card>
@@ -521,253 +578,243 @@ export default function AdminDashboard() {
 
                   {/* Users Tab */}
                   <TabPane tabId="users">
-                    <Row>
-                      <Col md="12">
-                        <div style={{ overflowX: "auto" }}>
-                          <Table hover responsive style={{ marginBottom: 0 }}>
-                            <thead style={{ backgroundColor: "#f8f9fa", borderTop: "1px solid #e9ecef" }}>
-                              <tr>
-                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
-                                  Author
-                                </th>
-                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
-                                  Auth Method
-                                </th>
-                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
-                                  Role
-                                </th>
-                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
-                                  Status
-                                </th>
-                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
-                                  Joined
-                                </th>
-                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
-                                  Action
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {users.map((userItem) => (
-                                <tr key={userItem.id} style={{ borderBottom: "1px solid #e9ecef" }}>
-                                  <td style={{ paddingTop: "15px", paddingBottom: "15px" }}>
-                                    <div style={{ display: "flex", alignItems: "center" }}>
-                                      <div
-                                        style={{
-                                          width: "36px",
-                                          height: "36px",
-                                          borderRadius: "8px",
-                                          backgroundColor: "#51cbce",
-                                          display: "flex",
-                                          alignItems: "center",
-                                          justifyContent: "center",
-                                          marginRight: "12px",
-                                          color: "white",
-                                          fontSize: "16px",
-                                          fontWeight: "bold"
-                                        }}
-                                      >
-                                        {userItem.displayName?.charAt(0).toUpperCase() || userItem.email?.charAt(0).toUpperCase()}
-                                      </div>
-                                      <div>
-                                        <p style={{ margin: 0, fontSize: "14px", fontWeight: "500", color: "#32325d" }}>
-                                          {userItem.displayName || "N/A"}
-                                        </p>
-                                        <p style={{ margin: 0, fontSize: "12px", color: "#8898aa" }}>
-                                          {userItem.email}
-                                        </p>
-                                      </div>
-                                    </div>
-                                  </td>
-                                  <td>
-                                    <BadgeUI color={userItem.authMethod === "google" ? "info" : "success"} style={{ fontSize: "12px" }}>
-                                      {userItem.authMethod === "google" ? "Google" : "Email"}
-                                    </BadgeUI>
-                                  </td>
-                                  <td>
-                                    <BadgeUI color={userItem.role === "admin" ? "danger" : "primary"} style={{ fontSize: "12px" }}>
-                                      {userItem.role || "member"}
-                                    </BadgeUI>
-                                  </td>
-                                  <td>
-                                    <BadgeUI color="success" style={{ fontSize: "12px" }}>
-                                      active
-                                    </BadgeUI>
-                                  </td>
-                                  <td>
-                                    <span style={{ fontSize: "12px", color: "#8898aa" }}>
-                                      {userItem.createdAt ? new Date(userItem.createdAt).toLocaleDateString() : "N/A"}
-                                    </span>
-                                  </td>
-                                  <td>
-                                    <a
-                                      href="#pablo"
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        handleUserEdit(userItem);
-                                      }}
-                                      style={{ color: "#51cbce", fontSize: "12px", fontWeight: "600", marginRight: "10px", textDecoration: "none" }}
-                                    >
-                                      Edit
-                                    </a>
-                                    <a
-                                      href="#pablo"
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        handleUserDelete(userItem.id);
-                                      }}
-                                      style={{ color: "#f5365c", fontSize: "12px", fontWeight: "600", textDecoration: "none" }}
-                                    >
-                                      Delete
-                                    </a>
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </Table>
-                        </div>
-                      </Col>
-                    </Row>
+                    <div style={{ overflowX: "auto" }}>
+                      <Table hover responsive style={{ marginBottom: 0 }}>
+                        <thead style={{ backgroundColor: "#f8f9fa", borderTop: "1px solid #e9ecef" }}>
+                          <tr>
+                            <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                              Author
+                            </th>
+                            <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                              Auth Method
+                            </th>
+                            <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                              Role
+                            </th>
+                            <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                              Status
+                            </th>
+                            <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                              Joined
+                            </th>
+                            <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                              Action
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {users.map((userItem) => (
+                            <tr key={userItem.id} style={{ borderBottom: "1px solid #e9ecef" }}>
+                              <td style={{ paddingTop: "15px", paddingBottom: "15px" }}>
+                                <div style={{ display: "flex", alignItems: "center" }}>
+                                  <div
+                                    style={{
+                                      width: "36px",
+                                      height: "36px",
+                                      borderRadius: "8px",
+                                      backgroundColor: "#51cbce",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "center",
+                                      marginRight: "12px",
+                                      color: "white",
+                                      fontSize: "14px",
+                                      fontWeight: "bold"
+                                    }}
+                                  >
+                                    {userItem.displayName?.charAt(0).toUpperCase() || userItem.email?.charAt(0).toUpperCase()}
+                                  </div>
+                                  <div>
+                                    <p style={{ margin: 0, fontSize: "13px", fontWeight: "500", color: "#32325d" }}>
+                                      {userItem.displayName || "N/A"}
+                                    </p>
+                                    <p style={{ margin: 0, fontSize: "11px", color: "#8898aa" }}>
+                                      {userItem.email}
+                                    </p>
+                                  </div>
+                                </div>
+                              </td>
+                              <td>
+                                <BadgeUI color={userItem.authMethod === "google" ? "info" : "success"} style={{ fontSize: "11px" }}>
+                                  {userItem.authMethod === "google" ? "Google" : "Email"}
+                                </BadgeUI>
+                              </td>
+                              <td>
+                                <BadgeUI color={userItem.role === "admin" ? "danger" : "primary"} style={{ fontSize: "11px" }}>
+                                  {userItem.role || "member"}
+                                </BadgeUI>
+                              </td>
+                              <td>
+                                <BadgeUI color="success" style={{ fontSize: "11px" }}>
+                                  active
+                                </BadgeUI>
+                              </td>
+                              <td>
+                                <span style={{ fontSize: "11px", color: "#8898aa" }}>
+                                  {userItem.createdAt ? new Date(userItem.createdAt).toLocaleDateString() : "N/A"}
+                                </span>
+                              </td>
+                              <td>
+                                <a
+                                  href="#pablo"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    handleUserEdit(userItem);
+                                  }}
+                                  style={{ color: "#51cbce", fontSize: "11px", fontWeight: "600", marginRight: "10px", textDecoration: "none" }}
+                                >
+                                  Edit
+                                </a>
+                                <a
+                                  href="#pablo"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    handleUserDelete(userItem.id);
+                                  }}
+                                  style={{ color: "#f5365c", fontSize: "11px", fontWeight: "600", textDecoration: "none" }}
+                                >
+                                  Delete
+                                </a>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </Table>
+                    </div>
                   </TabPane>
 
                   {/* Certifications Tab */}
                   <TabPane tabId="certifications">
-                    <Row>
-                      <Col md="12">
-                        <div style={{ overflowX: "auto" }}>
-                          <Table hover responsive style={{ marginBottom: 0 }}>
-                            <thead style={{ backgroundColor: "#f8f9fa", borderTop: "1px solid #e9ecef" }}>
-                              <tr>
-                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
-                                  Title
-                                </th>
-                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
-                                  Issuer
-                                </th>
-                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
-                                  User
-                                </th>
-                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
-                                  Status
-                                </th>
-                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
-                                  Earned Date
-                                </th>
-                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
-                                  Action
-                                </th>
+                    <div style={{ overflowX: "auto" }}>
+                      <Table hover responsive style={{ marginBottom: 0 }}>
+                        <thead style={{ backgroundColor: "#f8f9fa", borderTop: "1px solid #e9ecef" }}>
+                          <tr>
+                            <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                              Title
+                            </th>
+                            <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                              Issuer
+                            </th>
+                            <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                              User
+                            </th>
+                            <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                              Status
+                            </th>
+                            <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                              Earned Date
+                            </th>
+                            <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                              Action
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {certifications.map((cert) => {
+                            const certUser = users.find(u => u.id === cert.userId);
+                            return (
+                              <tr key={cert.id} style={{ borderBottom: "1px solid #e9ecef" }}>
+                                <td style={{ paddingTop: "15px", paddingBottom: "15px" }}>
+                                  <div style={{ display: "flex", alignItems: "center" }}>
+                                    <div
+                                      style={{
+                                        width: "36px",
+                                        height: "36px",
+                                        borderRadius: "8px",
+                                        backgroundColor: "#6f42c1",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        marginRight: "12px",
+                                        color: "white",
+                                        fontSize: "14px",
+                                        fontWeight: "bold"
+                                      }}
+                                    >
+                                      <i className="now-ui-icons education_paper"></i>
+                                    </div>
+                                    <div>
+                                      <p style={{ margin: 0, fontSize: "13px", fontWeight: "500", color: "#32325d" }}>
+                                        {cert.title || "N/A"}
+                                      </p>
+                                      <p style={{ margin: 0, fontSize: "11px", color: "#8898aa" }}>
+                                        {cert.id.substring(0, 8)}...
+                                      </p>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td>
+                                  <span style={{ fontSize: "13px", fontWeight: "500", color: "#32325d" }}>
+                                    {cert.issuer || "N/A"}
+                                  </span>
+                                </td>
+                                <td>
+                                  <div style={{ display: "flex", alignItems: "center" }}>
+                                    <div
+                                      style={{
+                                        width: "32px",
+                                        height: "32px",
+                                        borderRadius: "50%",
+                                        backgroundColor: "#0066cc",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        marginRight: "10px",
+                                        color: "white",
+                                        fontSize: "11px",
+                                        fontWeight: "bold"
+                                      }}
+                                    >
+                                      {certUser?.displayName?.charAt(0).toUpperCase() || certUser?.email?.charAt(0).toUpperCase() || "?"}
+                                    </div>
+                                    <p style={{ margin: 0, fontSize: "11px", fontWeight: "500", color: "#32325d" }}>
+                                      {certUser?.displayName || certUser?.email || "Unknown"}
+                                    </p>
+                                  </div>
+                                </td>
+                                <td>
+                                  <BadgeUI color="success" style={{ fontSize: "11px" }}>
+                                    verified
+                                  </BadgeUI>
+                                </td>
+                                <td>
+                                  <span style={{ fontSize: "11px", color: "#8898aa" }}>
+                                    {cert.earnedDate ? new Date(cert.earnedDate).toLocaleDateString() : "N/A"}
+                                  </span>
+                                </td>
+                                <td>
+                                  <a
+                                    href="#pablo"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      handleCertEdit(cert);
+                                    }}
+                                    style={{ color: "#51cbce", fontSize: "11px", fontWeight: "600", marginRight: "10px", textDecoration: "none" }}
+                                  >
+                                    Edit
+                                  </a>
+                                  <a
+                                    href="#pablo"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      handleCertDelete(cert.id);
+                                    }}
+                                    style={{ color: "#f5365c", fontSize: "11px", fontWeight: "600", textDecoration: "none" }}
+                                  >
+                                    Delete
+                                  </a>
+                                </td>
                               </tr>
-                            </thead>
-                            <tbody>
-                              {certifications.map((cert) => {
-                                const certUser = users.find(u => u.id === cert.userId);
-                                return (
-                                  <tr key={cert.id} style={{ borderBottom: "1px solid #e9ecef" }}>
-                                    <td style={{ paddingTop: "15px", paddingBottom: "15px" }}>
-                                      <div style={{ display: "flex", alignItems: "center" }}>
-                                        <div
-                                          style={{
-                                            width: "36px",
-                                            height: "36px",
-                                            borderRadius: "8px",
-                                            backgroundColor: "#6f42c1",
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                            marginRight: "12px",
-                                            color: "white",
-                                            fontSize: "14px",
-                                            fontWeight: "bold"
-                                          }}
-                                        >
-                                          <i className="now-ui-icons education_paper"></i>
-                                        </div>
-                                        <div>
-                                          <p style={{ margin: 0, fontSize: "14px", fontWeight: "500", color: "#32325d" }}>
-                                            {cert.title || "N/A"}
-                                          </p>
-                                          <p style={{ margin: 0, fontSize: "12px", color: "#8898aa" }}>
-                                            Credential ID: {cert.id.substring(0, 8)}...
-                                          </p>
-                                        </div>
-                                      </div>
-                                    </td>
-                                    <td>
-                                      <span style={{ fontSize: "14px", fontWeight: "500", color: "#32325d" }}>
-                                        {cert.issuer || "N/A"}
-                                      </span>
-                                    </td>
-                                    <td>
-                                      <div style={{ display: "flex", alignItems: "center" }}>
-                                        <div
-                                          style={{
-                                            width: "32px",
-                                            height: "32px",
-                                            borderRadius: "50%",
-                                            backgroundColor: "#0066cc",
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                            marginRight: "10px",
-                                            color: "white",
-                                            fontSize: "12px",
-                                            fontWeight: "bold"
-                                          }}
-                                        >
-                                          {certUser?.displayName?.charAt(0).toUpperCase() || certUser?.email?.charAt(0).toUpperCase() || "?"}
-                                        </div>
-                                        <div>
-                                          <p style={{ margin: 0, fontSize: "12px", fontWeight: "500", color: "#32325d" }}>
-                                            {certUser?.displayName || certUser?.email || "Unknown"}
-                                          </p>
-                                        </div>
-                                      </div>
-                                    </td>
-                                    <td>
-                                      <BadgeUI color="success" style={{ fontSize: "12px" }}>
-                                        verified
-                                      </BadgeUI>
-                                    </td>
-                                    <td>
-                                      <span style={{ fontSize: "12px", color: "#8898aa" }}>
-                                        {cert.earnedDate ? new Date(cert.earnedDate).toLocaleDateString() : "N/A"}
-                                      </span>
-                                    </td>
-                                    <td>
-                                      <a
-                                        href="#pablo"
-                                        onClick={(e) => {
-                                          e.preventDefault();
-                                          handleCertEdit(cert);
-                                        }}
-                                        style={{ color: "#51cbce", fontSize: "12px", fontWeight: "600", marginRight: "10px", textDecoration: "none" }}
-                                      >
-                                        Edit
-                                      </a>
-                                      <a
-                                        href="#pablo"
-                                        onClick={(e) => {
-                                          e.preventDefault();
-                                          handleCertDelete(cert.id);
-                                        }}
-                                        style={{ color: "#f5365c", fontSize: "12px", fontWeight: "600", textDecoration: "none" }}
-                                      >
-                                        Delete
-                                      </a>
-                                    </td>
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                          </Table>
-                        </div>
-                      </Col>
-                    </Row>
+                            );
+                          })}
+                        </tbody>
+                      </Table>
+                    </div>
                   </TabPane>
                 </TabContent>
               </CardBody>
             </Card>
-          </Container>
+          </div>
         </div>
       </div>
 
