@@ -128,7 +128,7 @@ function LandingPage() {
                       <img
                         alt="..."
                         className="img img-raised"
-                        src={require("assets/img/michael.jpg")}
+                        src={require("assets/img/testimonial1.png")}
                       ></img>
                     </a>
                   </div>
@@ -154,7 +154,7 @@ function LandingPage() {
                       <img
                         alt="..."
                         className="img img-raised"
-                        src={require("assets/img/olivia.jpg")}
+                        src={require("assets/img/testimonial2.png")}
                       ></img>
                     </a>
                   </div>
@@ -180,7 +180,7 @@ function LandingPage() {
                       <img
                         alt="..."
                         className="img img-raised"
-                        src={require("assets/img/james.jpg")}
+                        src={require("assets/img/testimonial3.png")}
                       ></img>
                     </a>
                   </div>
