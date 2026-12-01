@@ -243,12 +243,12 @@ function DropdownFixedNavbar() {
                   onClick={(e) => e.preventDefault()}
                 >
                   <i className="now-ui-icons education_paper"></i>
-                  <p>Coursers</p>
+                  <p>Courses</p>
                 </DropdownToggle>
                 <DropdownMenu aria-labelledby="navbarDropdownMenuLink2" right>
                   <DropdownItem href="https://www.coursera.org" target="_blank">
                     <i className="now-ui-icons education_paper"></i>
-                    Coursera
+                    Coursera - coursera.org
                   </DropdownItem>
                 </DropdownMenu>
               </UncontrolledDropdown>
@@ -263,16 +263,36 @@ function DropdownFixedNavbar() {
                   onClick={(e) => e.preventDefault()}
                 >
                   <i className="now-ui-icons education_paper"></i>
-                  <p>Trailhead Salesforce</p>
+                  <p>Trailhead Sales Force</p>
                 </DropdownToggle>
                 <DropdownMenu aria-labelledby="navbarDropdownMenuLink3" right>
-                  <DropdownItem href="https://www.youtube.com" target="_blank">
-                    <i className="now-ui-icons media_2_sound-wave"></i>
-                    YouTube
+                  <DropdownItem href="https://trailhead.salesforce.com/" target="_blank">
+                    <i className="now-ui-icons education_paper"></i>
+                    Trailhead Salesforce
                   </DropdownItem>
+                </DropdownMenu>
+              </UncontrolledDropdown>
+              <UncontrolledDropdown nav>
+                <DropdownToggle
+                  caret
+                  color="default"
+                  data-toggle="dropdown"
+                  href="#pablo"
+                  id="navbarDropdownMenuLink4"
+                  nav
+                  onClick={(e) => e.preventDefault()}
+                >
+                  <i className="now-ui-icons ui-1_zoom-bold"></i>
+                  <p>Resources</p>
+                </DropdownToggle>
+                <DropdownMenu aria-labelledby="navbarDropdownMenuLink4" right>
                   <DropdownItem href="https://www.google.com" target="_blank">
                     <i className="now-ui-icons ui-1_zoom-bold"></i>
                     Google
+                  </DropdownItem>
+                  <DropdownItem href="https://www.youtube.com" target="_blank">
+                    <i className="now-ui-icons media_2_sound-wave"></i>
+                    YouTube
                   </DropdownItem>
                 </DropdownMenu>
               </UncontrolledDropdown>
