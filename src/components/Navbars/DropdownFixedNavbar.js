@@ -248,27 +248,11 @@ function DropdownFixedNavbar() {
                 <DropdownMenu aria-labelledby="navbarDropdownMenuLink2" right>
                   <DropdownItem href="https://www.coursera.org" target="_blank">
                     <i className="now-ui-icons education_paper"></i>
-                    Coursera - coursera.org
+                    Coursera coursera.org
                   </DropdownItem>
-                </DropdownMenu>
-              </UncontrolledDropdown>
-              <UncontrolledDropdown nav>
-                <DropdownToggle
-                  caret
-                  color="default"
-                  data-toggle="dropdown"
-                  href="#pablo"
-                  id="navbarDropdownMenuLink3"
-                  nav
-                  onClick={(e) => e.preventDefault()}
-                >
-                  <i className="now-ui-icons education_paper"></i>
-                  <p>Trailhead Sales Force</p>
-                </DropdownToggle>
-                <DropdownMenu aria-labelledby="navbarDropdownMenuLink3" right>
                   <DropdownItem href="https://trailhead.salesforce.com/" target="_blank">
                     <i className="now-ui-icons education_paper"></i>
-                    Trailhead Salesforce
+                    Trailheads
                   </DropdownItem>
                 </DropdownMenu>
               </UncontrolledDropdown>
