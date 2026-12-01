@@ -50,55 +50,56 @@ export default function CertificationLogin() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", backgroundColor: "#fff" }}>
-      {/* Left side - Image (60%) */}
+    <div
+      style={{
+        minHeight: "100vh",
+        backgroundImage: "url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&h=600&fit=crop')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "flex-end",
+        position: "relative"
+      }}
+    >
+      {/* Background overlay */}
       <div
         style={{
-          flex: "0 0 60%",
-          backgroundImage: "url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&h=600&fit=crop')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          position: "relative"
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: "rgba(0,0,0,0.3)"
         }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(0,0,0,0.3)"
-          }}
-        ></div>
-      </div>
+      ></div>
 
       {/* Dividing line */}
       <div
         style={{
           position: "absolute",
-          left: "60%",
+          right: "40%",
           top: 0,
           bottom: 0,
           width: "4px",
           backgroundColor: "#51cbce",
-          transform: "translateX(-2px)"
+          zIndex: 10
         }}
       ></div>
 
-      {/* Right side - Form (40%) */}
+      {/* Form - Overlay on right side (40%) */}
       <div
         style={{
-          flex: "0 0 40%",
+          width: "40%",
+          height: "100%",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           padding: "40px 60px",
           backgroundColor: "rgba(255, 255, 255, 0.15)",
-          backdropFilter: "blur(10px)"
+          backdropFilter: "blur(10px)",
+          position: "relative",
+          zIndex: 5
         }}
       >
         <div style={{ width: "100%" }}>
