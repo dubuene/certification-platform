@@ -229,6 +229,7 @@ export default function CertificationDashboard() {
                 <option value="">Select issuer</option>
                 <option value="Google">Google Cloud</option>
                 <option value="Salesforce">Salesforce</option>
+                <option value="Scrum.org">Scrum.org</option>
                 <option value="Other">Other</option>
               </Input>
             </FormGroup>
