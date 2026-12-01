@@ -280,34 +280,37 @@ function DropdownFixedNavbar() {
                   </DropdownItem>
                 </DropdownMenu>
               </UncontrolledDropdown>
+            </Nav>
+            <Nav className="ml-auto" navbar>
               <NavItem>
-                <Button
+                <a
+                  href="/login-page"
                   className="nav-link"
-                  color="default"
-                  tag={Link}
-                  to="/login-page"
                   style={{
-                    padding: "10px 20px",
-                    marginRight: "10px",
-                    borderRadius: "4px"
+                    padding: "12px 15px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "5px"
                   }}
                 >
-                  Login
-                </Button>
+                  <i className="now-ui-icons users_circle-08"></i>
+                  <p style={{ margin: 0 }}>Login</p>
+                </a>
               </NavItem>
               <NavItem>
-                <Button
+                <a
+                  href="/sign-up"
                   className="nav-link"
-                  color="info"
-                  tag={Link}
-                  to="/sign-up"
                   style={{
-                    padding: "10px 20px",
-                    borderRadius: "4px"
+                    padding: "12px 15px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "5px"
                   }}
                 >
-                  Register
-                </Button>
+                  <i className="now-ui-icons users_circle-08"></i>
+                  <p style={{ margin: 0 }}>Register</p>
+                </a>
               </NavItem>
             </Nav>
           </Collapse>
