@@ -280,6 +280,35 @@ function DropdownFixedNavbar() {
                   </DropdownItem>
                 </DropdownMenu>
               </UncontrolledDropdown>
+              <NavItem>
+                <Button
+                  className="nav-link"
+                  color="default"
+                  tag={Link}
+                  to="/login-page"
+                  style={{
+                    padding: "10px 20px",
+                    marginRight: "10px",
+                    borderRadius: "4px"
+                  }}
+                >
+                  Login
+                </Button>
+              </NavItem>
+              <NavItem>
+                <Button
+                  className="nav-link"
+                  color="info"
+                  tag={Link}
+                  to="/sign-up"
+                  style={{
+                    padding: "10px 20px",
+                    borderRadius: "4px"
+                  }}
+                >
+                  Register
+                </Button>
+              </NavItem>
             </Nav>
           </Collapse>
         </Container>
