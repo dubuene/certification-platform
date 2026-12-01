@@ -209,7 +209,7 @@ function LandingPage() {
                   1: "https://www.uofdjesuit.org/",
                   2: "https://www.tuskegee.edu/",
                   3: "https://www.scrum.org/",
-                  4: "https://www.scrum.org/",
+                  4: "https://www.credly.com/badges/09f2ef45-573b-48de-932d-3a4dd872f566",
                   5: null,
                   6: null,
                   7: null,
