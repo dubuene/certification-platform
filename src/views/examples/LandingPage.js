@@ -58,6 +58,19 @@ function LandingPage() {
     setActiveIndex(newIndex);
   };
 
+  const colors = [
+    "#FFFFFF", // White
+    "#DC3545", // Red
+    "#0066CC", // Blue
+    "#28A745", // Green
+    "#6F42C1", // Purple
+    "#FFA500"  // Orange
+  ];
+
+  const getCardColor = (index) => {
+    return colors[index % colors.length];
+  };
+
   React.useEffect(() => {
     document.body.classList.add("landing-page");
     document.body.classList.add("sidebar-collapse");
@@ -266,7 +279,7 @@ function LandingPage() {
                             style={{
                               cursor: links[num] ? "pointer" : "default",
                               transition: "transform 0.2s",
-                              backgroundColor: "#001a4d",
+                              backgroundColor: getCardColor(idx),
                               width: "500px",
                               border: "none"
                             }}
@@ -287,7 +300,7 @@ function LandingPage() {
                             <div
                               style={{
                                 height: "350px",
-                                backgroundColor: "#001a4d",
+                                backgroundColor: getCardColor(idx),
                                 borderRadius: "12px",
                                 display: "flex",
                                 alignItems: "center",
