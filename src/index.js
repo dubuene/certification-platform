@@ -46,6 +46,7 @@ import CertificationLanding from "views/CertificationLanding.js";
 import CertificationLogin from "views/CertificationLogin.js";
 import CertificationDashboard from "views/CertificationDashboard.js";
 import CertificationProfile from "views/CertificationProfile.js";
+import AdminDashboard from "views/AdminDashboard.js";
 // others
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
@@ -58,6 +59,7 @@ root.render(
         <Route path="/certification-login" element={<CertificationLogin />} />
         <Route path="/certification-dashboard" element={<CertificationDashboard />} />
         <Route path="/certification-profile/:userId" element={<CertificationProfile />} />
+        <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/about-us" element={<AboutUs />} />
         <Route path="/blog-post" element={<BlogPost />} />
         <Route path="/blog-posts" element={<BlogPosts />} />
