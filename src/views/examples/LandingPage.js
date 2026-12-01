@@ -62,7 +62,10 @@ function LandingPage() {
                     className="image-container image-left"
                     style={{
                       backgroundImage:
-                        "url(" + require("assets/img/skylight.png") + ")"
+                        "url(" + require("assets/img/skylight.png") + ")",
+                      backgroundSize: "contain",
+                      backgroundPosition: "center",
+                      backgroundRepeat: "no-repeat"
                     }}
                   >
                     <p className="blockquote blockquote-info">
