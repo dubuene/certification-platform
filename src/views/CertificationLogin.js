@@ -60,10 +60,10 @@ export default function CertificationLogin() {
         position: "relative"
       }}
     >
-      {/* Left side - Image (70%) with darker overlay */}
+      {/* Left side - Image (65%) with darker overlay */}
       <div
         style={{
-          flex: "0 0 70%",
+          flex: "0 0 65%",
           backgroundColor: "rgba(0,0,0,0.3)",
           zIndex: 1
         }}
@@ -73,7 +73,7 @@ export default function CertificationLogin() {
       <div
         style={{
           position: "absolute",
-          right: "30%",
+          right: "35%",
           top: 0,
           bottom: 0,
           width: "4px",
@@ -82,10 +82,10 @@ export default function CertificationLogin() {
         }}
       ></div>
 
-      {/* Right side - Form (30%) with transparency */}
+      {/* Right side - Form (35%) with transparency */}
       <div
         style={{
-          flex: "0 0 30%",
+          flex: "0 0 35%",
           height: "100vh",
           display: "flex",
           alignItems: "center",
