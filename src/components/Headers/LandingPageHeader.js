@@ -26,7 +26,7 @@ function LandingPageHeader() {
         <div
           className="page-header-image"
           style={{
-            backgroundImage: "url(" + require("assets/img/bg26.jpg") + ")"
+            backgroundImage: "url(" + require("assets/omg/bg27.jpg") + ")"
           }}
           ref={pageHeader}
         ></div>
