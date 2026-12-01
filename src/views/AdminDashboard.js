@@ -61,7 +61,7 @@ export default function AdminDashboard() {
   const [showCertModal, setShowCertModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [selectedCert, setSelectedCert] = useState(null);
-  const [userForm, setUserForm] = useState({ displayName: "", email: "" });
+  const [userForm, setUserForm] = useState({ displayName: "", email: "", role: "member" });
   const [certForm, setCertForm] = useState({
     title: "",
     issuer: "",
@@ -117,6 +117,7 @@ export default function AdminDashboard() {
           id: userDoc.id,
           email: userData.email,
           displayName: userData.displayName,
+          role: userData.role || "member",
           certCount: userData.certifications ? userData.certifications.length : 0,
           createdAt: userData.createdAt
         });
@@ -171,7 +172,11 @@ export default function AdminDashboard() {
 
   const handleEditUser = (user) => {
     setSelectedUser(user);
-    setUserForm({ displayName: user.displayName || "", email: user.email });
+    setUserForm({
+      displayName: user.displayName || "",
+      email: user.email,
+      role: user.role || "member"
+    });
     setShowUserModal(true);
   };
 
@@ -180,7 +185,8 @@ export default function AdminDashboard() {
     try {
       await updateDoc(doc(db, "users", selectedUser.id), {
         displayName: userForm.displayName,
-        email: userForm.email
+        email: userForm.email,
+        role: userForm.role
       });
       setMessage({ type: "success", text: "User updated successfully" });
       setShowUserModal(false);
@@ -442,9 +448,9 @@ export default function AdminDashboard() {
                         <tr>
                           <th>Email</th>
                           <th>Name</th>
+                          <th>Role</th>
                           <th>Certifications</th>
                           <th>Joined</th>
-                          <th>Status</th>
                           <th>Actions</th>
                         </tr>
                       </thead>
@@ -453,15 +459,17 @@ export default function AdminDashboard() {
                           <tr key={usr.id}>
                             <td>{usr.email}</td>
                             <td>{usr.displayName || "N/A"}</td>
-                            <td>{usr.certCount}</td>
-                            <td>{usr.createdAt ? new Date(usr.createdAt.seconds * 1000).toLocaleDateString() : "N/A"}</td>
                             <td>
                               {usr.email === SUPER_ADMIN_EMAIL ? (
-                                <BadgeUI color="danger">SuperAdmin</BadgeUI>
+                                <BadgeUI color="danger">Super Admin</BadgeUI>
+                              ) : usr.role === "admin" ? (
+                                <BadgeUI color="warning">Admin</BadgeUI>
                               ) : (
-                                <BadgeUI color="secondary">User</BadgeUI>
+                                <BadgeUI color="secondary">Member</BadgeUI>
                               )}
                             </td>
+                            <td>{usr.certCount}</td>
+                            <td>{usr.createdAt ? new Date(usr.createdAt.seconds * 1000).toLocaleDateString() : "N/A"}</td>
                             <td>
                               <Button
                                 size="sm"
@@ -571,6 +579,19 @@ export default function AdminDashboard() {
                 value={userForm.email}
                 onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
               />
+            </FormGroup>
+            <FormGroup>
+              <Label for="role">Role</Label>
+              <Input
+                type="select"
+                name="role"
+                id="role"
+                value={userForm.role}
+                onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}
+              >
+                <option value="member">Member</option>
+                <option value="admin">Admin</option>
+              </Input>
             </FormGroup>
           </Form>
         </ModalBody>
