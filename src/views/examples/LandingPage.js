@@ -69,11 +69,7 @@ function LandingPage() {
                     }}
                   >
                     <p className="blockquote blockquote-info">
-                      "Over the span of the satellite record, Arctic sea ice has
-                      been declining significantly, while sea ice in the
-                      Antarctichas increased very slightly" <br></br>
-                      <br></br>
-                      <small>-NOAA</small>
+                      Consistent self-improvement sharpens day-to-day judgment, backed by lifetime Scrum.org PSM I and PSPO I credentials alongside an MIT xPRO Cybersecurity Certificate and Google AI Professional Badges.
                     </p>
                   </div>
                   <div
