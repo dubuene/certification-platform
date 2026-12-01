@@ -200,16 +200,6 @@ function WhiteNavbar() {
                   </DropdownItem>
                 </DropdownMenu>
               </UncontrolledDropdown>
-              <NavItem>
-                <Button
-                  className="nav-link"
-                  color="info"
-                  href="https://www.creative-tim.com/product/now-ui-kit-pro-react?ref=nuk-pro-react-white-navbar"
-                  target="_blank"
-                >
-                  <p>Buy Now</p>
-                </Button>
-              </NavItem>
             </Nav>
           </Collapse>
         </Container>
