@@ -524,51 +524,102 @@ export default function AdminDashboard() {
                     <Row>
                       <Col md="12">
                         <div style={{ overflowX: "auto" }}>
-                          <Table striped hover responsive>
-                            <thead>
-                              <tr style={{ backgroundColor: "#f8f9fa" }}>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Auth Method</th>
-                                <th>Role</th>
-                                <th>Joined</th>
-                                <th>Actions</th>
+                          <Table hover responsive style={{ marginBottom: 0 }}>
+                            <thead style={{ backgroundColor: "#f8f9fa", borderTop: "1px solid #e9ecef" }}>
+                              <tr>
+                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                                  Author
+                                </th>
+                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                                  Auth Method
+                                </th>
+                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                                  Role
+                                </th>
+                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                                  Status
+                                </th>
+                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                                  Joined
+                                </th>
+                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                                  Action
+                                </th>
                               </tr>
                             </thead>
                             <tbody>
                               {users.map((userItem) => (
-                                <tr key={userItem.id}>
-                                  <td>
-                                    <strong>{userItem.displayName || "N/A"}</strong>
+                                <tr key={userItem.id} style={{ borderBottom: "1px solid #e9ecef" }}>
+                                  <td style={{ paddingTop: "15px", paddingBottom: "15px" }}>
+                                    <div style={{ display: "flex", alignItems: "center" }}>
+                                      <div
+                                        style={{
+                                          width: "36px",
+                                          height: "36px",
+                                          borderRadius: "8px",
+                                          backgroundColor: "#51cbce",
+                                          display: "flex",
+                                          alignItems: "center",
+                                          justifyContent: "center",
+                                          marginRight: "12px",
+                                          color: "white",
+                                          fontSize: "16px",
+                                          fontWeight: "bold"
+                                        }}
+                                      >
+                                        {userItem.displayName?.charAt(0).toUpperCase() || userItem.email?.charAt(0).toUpperCase()}
+                                      </div>
+                                      <div>
+                                        <p style={{ margin: 0, fontSize: "14px", fontWeight: "500", color: "#32325d" }}>
+                                          {userItem.displayName || "N/A"}
+                                        </p>
+                                        <p style={{ margin: 0, fontSize: "12px", color: "#8898aa" }}>
+                                          {userItem.email}
+                                        </p>
+                                      </div>
+                                    </div>
                                   </td>
-                                  <td>{userItem.email}</td>
                                   <td>
-                                    <BadgeUI color={userItem.authMethod === "google" ? "info" : "success"}>
+                                    <BadgeUI color={userItem.authMethod === "google" ? "info" : "success"} style={{ fontSize: "12px" }}>
                                       {userItem.authMethod === "google" ? "Google" : "Email"}
                                     </BadgeUI>
                                   </td>
                                   <td>
-                                    <BadgeUI color={userItem.role === "admin" ? "danger" : "primary"}>
+                                    <BadgeUI color={userItem.role === "admin" ? "danger" : "primary"} style={{ fontSize: "12px" }}>
                                       {userItem.role || "member"}
                                     </BadgeUI>
                                   </td>
-                                  <td>{userItem.createdAt ? new Date(userItem.createdAt).toLocaleDateString() : "N/A"}</td>
                                   <td>
-                                    <Button
-                                      size="sm"
-                                      color="warning"
-                                      onClick={() => handleUserEdit(userItem)}
-                                      style={{ marginRight: "5px" }}
+                                    <BadgeUI color="success" style={{ fontSize: "12px" }}>
+                                      active
+                                    </BadgeUI>
+                                  </td>
+                                  <td>
+                                    <span style={{ fontSize: "12px", color: "#8898aa" }}>
+                                      {userItem.createdAt ? new Date(userItem.createdAt).toLocaleDateString() : "N/A"}
+                                    </span>
+                                  </td>
+                                  <td>
+                                    <a
+                                      href="#pablo"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        handleUserEdit(userItem);
+                                      }}
+                                      style={{ color: "#51cbce", fontSize: "12px", fontWeight: "600", marginRight: "10px", textDecoration: "none" }}
                                     >
-                                      <i className="now-ui-icons ui-2_settings-90"></i> Edit
-                                    </Button>
-                                    <Button
-                                      size="sm"
-                                      color="danger"
-                                      onClick={() => handleUserDelete(userItem.id)}
+                                      Edit
+                                    </a>
+                                    <a
+                                      href="#pablo"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        handleUserDelete(userItem.id);
+                                      }}
+                                      style={{ color: "#f5365c", fontSize: "12px", fontWeight: "600", textDecoration: "none" }}
                                     >
-                                      <i className="now-ui-icons ui-1_trash"></i> Delete
-                                    </Button>
+                                      Delete
+                                    </a>
                                   </td>
                                 </tr>
                               ))}
@@ -584,53 +635,125 @@ export default function AdminDashboard() {
                     <Row>
                       <Col md="12">
                         <div style={{ overflowX: "auto" }}>
-                          <Table striped hover responsive>
-                            <thead>
-                              <tr style={{ backgroundColor: "#f8f9fa" }}>
-                                <th>Title</th>
-                                <th>Issuer</th>
-                                <th>User</th>
-                                <th>Earned Date</th>
-                                <th>Credential</th>
-                                <th>Actions</th>
+                          <Table hover responsive style={{ marginBottom: 0 }}>
+                            <thead style={{ backgroundColor: "#f8f9fa", borderTop: "1px solid #e9ecef" }}>
+                              <tr>
+                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                                  Title
+                                </th>
+                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                                  Issuer
+                                </th>
+                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                                  User
+                                </th>
+                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                                  Status
+                                </th>
+                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                                  Earned Date
+                                </th>
+                                <th style={{ fontSize: "12px", fontWeight: "600", textTransform: "uppercase", color: "#525f7f" }}>
+                                  Action
+                                </th>
                               </tr>
                             </thead>
                             <tbody>
                               {certifications.map((cert) => {
                                 const certUser = users.find(u => u.id === cert.userId);
                                 return (
-                                  <tr key={cert.id}>
-                                    <td>
-                                      <strong>{cert.title || "N/A"}</strong>
+                                  <tr key={cert.id} style={{ borderBottom: "1px solid #e9ecef" }}>
+                                    <td style={{ paddingTop: "15px", paddingBottom: "15px" }}>
+                                      <div style={{ display: "flex", alignItems: "center" }}>
+                                        <div
+                                          style={{
+                                            width: "36px",
+                                            height: "36px",
+                                            borderRadius: "8px",
+                                            backgroundColor: "#6f42c1",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            marginRight: "12px",
+                                            color: "white",
+                                            fontSize: "14px",
+                                            fontWeight: "bold"
+                                          }}
+                                        >
+                                          <i className="now-ui-icons education_paper"></i>
+                                        </div>
+                                        <div>
+                                          <p style={{ margin: 0, fontSize: "14px", fontWeight: "500", color: "#32325d" }}>
+                                            {cert.title || "N/A"}
+                                          </p>
+                                          <p style={{ margin: 0, fontSize: "12px", color: "#8898aa" }}>
+                                            Credential ID: {cert.id.substring(0, 8)}...
+                                          </p>
+                                        </div>
+                                      </div>
                                     </td>
-                                    <td>{cert.issuer || "N/A"}</td>
-                                    <td>{certUser?.displayName || certUser?.email || "Unknown"}</td>
-                                    <td>{cert.earnedDate ? new Date(cert.earnedDate).toLocaleDateString() : "N/A"}</td>
                                     <td>
-                                      {cert.credentialUrl ? (
-                                        <a href={cert.credentialUrl} target="_blank" rel="noopener noreferrer">
-                                          <BadgeUI color="info">View</BadgeUI>
-                                        </a>
-                                      ) : (
-                                        <BadgeUI color="secondary">None</BadgeUI>
-                                      )}
+                                      <span style={{ fontSize: "14px", fontWeight: "500", color: "#32325d" }}>
+                                        {cert.issuer || "N/A"}
+                                      </span>
                                     </td>
                                     <td>
-                                      <Button
-                                        size="sm"
-                                        color="warning"
-                                        onClick={() => handleCertEdit(cert)}
-                                        style={{ marginRight: "5px" }}
+                                      <div style={{ display: "flex", alignItems: "center" }}>
+                                        <div
+                                          style={{
+                                            width: "32px",
+                                            height: "32px",
+                                            borderRadius: "50%",
+                                            backgroundColor: "#0066cc",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            marginRight: "10px",
+                                            color: "white",
+                                            fontSize: "12px",
+                                            fontWeight: "bold"
+                                          }}
+                                        >
+                                          {certUser?.displayName?.charAt(0).toUpperCase() || certUser?.email?.charAt(0).toUpperCase() || "?"}
+                                        </div>
+                                        <div>
+                                          <p style={{ margin: 0, fontSize: "12px", fontWeight: "500", color: "#32325d" }}>
+                                            {certUser?.displayName || certUser?.email || "Unknown"}
+                                          </p>
+                                        </div>
+                                      </div>
+                                    </td>
+                                    <td>
+                                      <BadgeUI color="success" style={{ fontSize: "12px" }}>
+                                        verified
+                                      </BadgeUI>
+                                    </td>
+                                    <td>
+                                      <span style={{ fontSize: "12px", color: "#8898aa" }}>
+                                        {cert.earnedDate ? new Date(cert.earnedDate).toLocaleDateString() : "N/A"}
+                                      </span>
+                                    </td>
+                                    <td>
+                                      <a
+                                        href="#pablo"
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          handleCertEdit(cert);
+                                        }}
+                                        style={{ color: "#51cbce", fontSize: "12px", fontWeight: "600", marginRight: "10px", textDecoration: "none" }}
                                       >
-                                        <i className="now-ui-icons ui-2_settings-90"></i> Edit
-                                      </Button>
-                                      <Button
-                                        size="sm"
-                                        color="danger"
-                                        onClick={() => handleCertDelete(cert.id)}
+                                        Edit
+                                      </a>
+                                      <a
+                                        href="#pablo"
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          handleCertDelete(cert.id);
+                                        }}
+                                        style={{ color: "#f5365c", fontSize: "12px", fontWeight: "600", textDecoration: "none" }}
                                       >
-                                        <i className="now-ui-icons ui-1_trash"></i> Delete
-                                      </Button>
+                                        Delete
+                                      </a>
                                     </td>
                                   </tr>
                                 );
