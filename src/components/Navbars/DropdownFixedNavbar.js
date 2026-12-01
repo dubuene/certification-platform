@@ -232,6 +232,50 @@ function DropdownFixedNavbar() {
                   </DropdownItem>
                 </DropdownMenu>
               </UncontrolledDropdown>
+              <UncontrolledDropdown nav>
+                <DropdownToggle
+                  caret
+                  color="default"
+                  data-toggle="dropdown"
+                  href="#pablo"
+                  id="navbarDropdownMenuLink2"
+                  nav
+                  onClick={(e) => e.preventDefault()}
+                >
+                  <i className="now-ui-icons education_paper"></i>
+                  <p>Coursers</p>
+                </DropdownToggle>
+                <DropdownMenu aria-labelledby="navbarDropdownMenuLink2" right>
+                  <DropdownItem href="https://www.coursera.org" target="_blank">
+                    <i className="now-ui-icons education_paper"></i>
+                    Coursera
+                  </DropdownItem>
+                </DropdownMenu>
+              </UncontrolledDropdown>
+              <UncontrolledDropdown nav>
+                <DropdownToggle
+                  caret
+                  color="default"
+                  data-toggle="dropdown"
+                  href="#pablo"
+                  id="navbarDropdownMenuLink3"
+                  nav
+                  onClick={(e) => e.preventDefault()}
+                >
+                  <i className="now-ui-icons education_paper"></i>
+                  <p>Trailhead Salesforce</p>
+                </DropdownToggle>
+                <DropdownMenu aria-labelledby="navbarDropdownMenuLink3" right>
+                  <DropdownItem href="https://www.youtube.com" target="_blank">
+                    <i className="now-ui-icons media_2_sound-wave"></i>
+                    YouTube
+                  </DropdownItem>
+                  <DropdownItem href="https://www.google.com" target="_blank">
+                    <i className="now-ui-icons ui-1_zoom-bold"></i>
+                    Google
+                  </DropdownItem>
+                </DropdownMenu>
+              </UncontrolledDropdown>
             </Nav>
           </Collapse>
         </Container>
