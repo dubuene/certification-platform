@@ -281,8 +281,8 @@ function DropdownFixedNavbar() {
                 </DropdownMenu>
               </UncontrolledDropdown>
             </Nav>
-            <Nav className="ml-auto" navbar>
-              <NavItem>
+            <Nav className="ml-auto" navbar style={{ marginRight: "30px" }}>
+              <NavItem style={{ marginRight: "30px" }}>
                 <a
                   href="/login-page"
                   className="nav-link"
