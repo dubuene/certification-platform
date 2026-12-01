@@ -16,7 +16,10 @@ import {
   Nav,
   Container,
   Row,
-  Col
+  Col,
+  Carousel,
+  CarouselItem,
+  CarouselIndicators
 } from "reactstrap";
 
 // core components
@@ -28,15 +31,31 @@ function LandingPage() {
   const [pills, setPills] = React.useState("1");
   const [firstFocus, setFirstFocus] = React.useState(false);
   const [emailFocus, setEmailFocus] = React.useState(false);
-  const [carouselIndex, setCarouselIndex] = React.useState(0);
+  const [activeIndex, setActiveIndex] = React.useState(0);
+  const [animating, setAnimating] = React.useState(false);
   const certCount = 9;
 
-  const nextSlide = () => {
-    setCarouselIndex((prev) => (prev + 1) % certCount);
+  const onExiting = () => {
+    setAnimating(true);
   };
 
-  const prevSlide = () => {
-    setCarouselIndex((prev) => (prev - 1 + certCount) % certCount);
+  const onExited = () => {
+    setAnimating(false);
+  };
+
+  const next = () => {
+    if (animating) return;
+    setActiveIndex((prev) => (prev + 1) % certCount);
+  };
+
+  const previous = () => {
+    if (animating) return;
+    setActiveIndex((prev) => (prev - 1 + certCount) % certCount);
+  };
+
+  const goToIndex = (newIndex) => {
+    if (animating) return;
+    setActiveIndex(newIndex);
   };
 
   React.useEffect(() => {
@@ -216,147 +235,107 @@ function LandingPage() {
             </Row>
             <Row className="mt-5">
               <Col md="12">
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "20px"
-                  }}
-                >
-                  <Button
-                    onClick={prevSlide}
-                    style={{
-                      backgroundColor: "transparent",
-                      border: "2px solid #51cbce",
-                      color: "#51cbce",
-                      borderRadius: "50%",
-                      width: "50px",
-                      height: "50px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      cursor: "pointer",
-                      fontSize: "20px"
-                    }}
-                  >
-                    &#10094;
-                  </Button>
+                <Carousel activeIndex={activeIndex} next={next} previous={previous}>
+                  <CarouselIndicators
+                    items={[0, 1, 2, 3, 4, 5, 6, 7, 8]}
+                    activeIndex={activeIndex}
+                    onClickHandler={goToIndex}
+                  />
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num, idx) => {
+                    const links = {
+                      1: "https://www.uofdjesuit.org/",
+                      2: "https://www.tuskegee.edu/",
+                      3: "https://www.credly.com/badges/462cee2c-4d22-4aad-bbdb-68d46fc5475a",
+                      4: "https://www.credly.com/badges/09f2ef45-573b-48de-932d-3a4dd872f566",
+                      5: null,
+                      6: null,
+                      7: null,
+                      8: null,
+                      9: null
+                    };
 
-                  <div
-                    style={{
-                      flex: 1,
-                      display: "flex",
-                      justifyContent: "center"
-                    }}
-                  >
-                    {(() => {
-                      const links = {
-                        1: "https://www.uofdjesuit.org/",
-                        2: "https://www.tuskegee.edu/",
-                        3: "https://www.credly.com/badges/462cee2c-4d22-4aad-bbdb-68d46fc5475a",
-                        4: "https://www.credly.com/badges/09f2ef45-573b-48de-932d-3a4dd872f566",
-                        5: null,
-                        6: null,
-                        7: null,
-                        8: null,
-                        9: null
-                      };
-                      const num = carouselIndex + 1;
-
-                      return (
-                        <Card
-                          className="card-certificate"
-                          style={{
-                            cursor: links[num] ? "pointer" : "default",
-                            transition: "transform 0.2s",
-                            backgroundColor: "#001a4d",
-                            width: "400px"
-                          }}
-                          onClick={() => {
-                            if (links[num]) {
-                              window.open(links[num], "_blank");
-                            }
-                          }}
-                          onMouseEnter={(e) => {
-                            if (links[num]) {
-                              e.currentTarget.style.transform = "translateY(-5px)";
-                            }
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.transform = "translateY(0)";
-                          }}
-                        >
-                          <div
+                    return (
+                      <CarouselItem
+                        onExiting={onExiting}
+                        onExited={onExited}
+                        key={num}
+                      >
+                        <div style={{ display: "flex", justifyContent: "center" }}>
+                          <Card
+                            className="card-certificate"
                             style={{
-                              height: "300px",
+                              cursor: links[num] ? "pointer" : "default",
+                              transition: "transform 0.2s",
                               backgroundColor: "#001a4d",
-                              borderRadius: "12px",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              overflow: "hidden",
-                              padding: "15px"
+                              width: "500px",
+                              border: "none"
+                            }}
+                            onClick={() => {
+                              if (links[num]) {
+                                window.open(links[num], "_blank");
+                              }
+                            }}
+                            onMouseEnter={(e) => {
+                              if (links[num]) {
+                                e.currentTarget.style.transform = "translateY(-5px)";
+                              }
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.transform = "translateY(0)";
                             }}
                           >
-                            <img
-                              src={require("assets/certificates/cert" + num + ".png")}
-                              alt={"Certificate " + num}
+                            <div
                               style={{
-                                width: "100%",
-                                height: "100%",
-                                objectFit: "contain"
+                                height: "350px",
+                                backgroundColor: "#001a4d",
+                                borderRadius: "12px",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                overflow: "hidden",
+                                padding: "15px"
                               }}
-                            />
-                          </div>
-                        </Card>
-                      );
-                    })()}
-                  </div>
-
-                  <Button
-                    onClick={nextSlide}
-                    style={{
-                      backgroundColor: "transparent",
-                      border: "2px solid #51cbce",
-                      color: "#51cbce",
-                      borderRadius: "50%",
-                      width: "50px",
-                      height: "50px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      cursor: "pointer",
-                      fontSize: "20px"
+                            >
+                              <img
+                                src={require("assets/certificates/cert" + num + ".png")}
+                                alt={"Certificate " + num}
+                                style={{
+                                  width: "100%",
+                                  height: "100%",
+                                  objectFit: "contain"
+                                }}
+                              />
+                            </div>
+                          </Card>
+                        </div>
+                      </CarouselItem>
+                    );
+                  })}
+                  <a
+                    className="carousel-control-prev"
+                    data-slide="prev"
+                    href="#pablo"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      previous();
                     }}
+                    role="button"
                   >
-                    &#10095;
-                  </Button>
-                </div>
-
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "center",
-                    gap: "8px",
-                    marginTop: "20px"
-                  }}
-                >
-                  {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((idx) => (
-                    <div
-                      key={idx}
-                      onClick={() => setCarouselIndex(idx)}
-                      style={{
-                        width: "12px",
-                        height: "12px",
-                        borderRadius: "50%",
-                        backgroundColor: idx === carouselIndex ? "#51cbce" : "#ddd",
-                        cursor: "pointer",
-                        transition: "background-color 0.3s"
-                      }}
-                    />
-                  ))}
-                </div>
+                    <i className="now-ui-icons arrows-1_minimal-left"></i>
+                  </a>
+                  <a
+                    className="carousel-control-next"
+                    data-slide="next"
+                    href="#pablo"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      next();
+                    }}
+                    role="button"
+                  >
+                    <i className="now-ui-icons arrows-1_minimal-right"></i>
+                  </a>
+                </Carousel>
               </Col>
             </Row>
           </Container>
