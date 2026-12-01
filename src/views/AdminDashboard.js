@@ -235,11 +235,18 @@ export default function AdminDashboard() {
         userId: certForm.userId
       };
 
+      // Try to upload image if provided (but don't block if it fails)
       if (certImage) {
-        const certId = isNewCert ? Date.now().toString() : selectedCert.id;
-        const storageRef = ref(storage, `certifications/${certId}`);
-        await uploadBytes(storageRef, certImage);
-        certData.imageUrl = await getDownloadURL(storageRef);
+        try {
+          const certId = isNewCert ? Date.now().toString() : selectedCert.id;
+          const storageRef = ref(storage, `certifications/${certId}`);
+          await uploadBytes(storageRef, certImage);
+          certData.imageUrl = await getDownloadURL(storageRef);
+          console.log("Image uploaded successfully");
+        } catch (imgError) {
+          console.warn("Image upload failed, continuing without image:", imgError);
+          // Continue even if image upload fails
+        }
       }
 
       if (isNewCert) {
@@ -249,12 +256,12 @@ export default function AdminDashboard() {
           createdAt: new Date().toISOString()
         });
         console.log("Certification created with ID:", docRef.id);
-        setMessage({ type: "success", text: "Certification created successfully" });
+        setMessage({ type: "success", text: "Certification created successfully!" });
       } else if (selectedCert) {
         console.log("Updating certification:", certData);
         await updateDoc(doc(db, "certifications", selectedCert.id), certData);
         console.log("Certification updated");
-        setMessage({ type: "success", text: "Certification updated successfully" });
+        setMessage({ type: "success", text: "Certification updated successfully!" });
       }
 
       setShowCertModal(false);
@@ -1006,14 +1013,28 @@ export default function AdminDashboard() {
               </Input>
             </FormGroup>
             <FormGroup>
-              <Label for="certImage">Certificate Image</Label>
-              <Input
-                type="file"
-                name="certImage"
-                id="certImage"
-                accept="image/*"
-                onChange={(e) => setCertImage(e.target.files[0])}
-              />
+              <Label>Certificate Image (Optional)</Label>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                <input
+                  type="file"
+                  id="certImage"
+                  accept="image/*"
+                  onChange={(e) => setCertImage(e.target.files[0])}
+                  style={{ display: "none" }}
+                />
+                <Button
+                  color="info"
+                  onClick={() => document.getElementById("certImage").click()}
+                  size="sm"
+                >
+                  <i className="now-ui-icons ui-1_cloud-upload-94"></i> Upload Image
+                </Button>
+                {certImage && (
+                  <span style={{ fontSize: "12px", color: "#51cbce" }}>
+                    ✓ {certImage.name}
+                  </span>
+                )}
+              </div>
             </FormGroup>
           </Form>
         </ModalBody>
