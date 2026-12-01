@@ -196,151 +196,41 @@ function LandingPage() {
             </Row>
           </Container>
         </div>
-        <div className="pricing-2">
+        <div className="section">
           <Container>
             <Row>
-              <Col className="ml-auto mr-auto text-center" md="6">
-                <h2 className="title">Pick the best plan for you</h2>
-                <Nav
-                  className="nav-pills-info justify-content-center"
-                  pills
-                  role="tablist"
-                >
-                  <NavItem>
-                    <NavLink
-                      className={pills === "1" ? "active" : ""}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setPills("1");
-                      }}
-                      role="tablist"
-                      href="#pablo"
-                    >
-                      Legal Entity
-                    </NavLink>
-                  </NavItem>
-                  <NavItem>
-                    <NavLink
-                      className={pills === "2" ? "active" : ""}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setPills("2");
-                      }}
-                      role="tablist"
-                      href="#pablo"
-                    >
-                      Individual
-                    </NavLink>
-                  </NavItem>
-                </Nav>
+              <Col className="ml-auto mr-auto text-center" md="12">
+                <h2 className="title">My Certifications</h2>
               </Col>
             </Row>
-            <Row>
-              <Col md="4">
-                <Card className="card-pricing card-plain">
-                  <CardBody>
-                    <h6 className="category">Enterprise</h6>
-                    <CardTitle tag="h1">
-                      <small>$</small>
-                      59
-                    </CardTitle>
-                    <ul>
-                      <li>
-                        <b>10GB</b> Disk Space
-                      </li>
-                      <li>
-                        <b>100GB</b> Monthly Bandwidth
-                      </li>
-                      <li>
-                        <b>20</b> Email Accounts
-                      </li>
-                      <li>
-                        <b>Unlimited</b> subdomains
-                      </li>
-                    </ul>
-                    <Button
-                      className="btn-round"
-                      color="info"
-                      href="#pablo"
-                      onClick={(e) => e.preventDefault()}
+            <Row className="mt-5">
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
+                <Col md="4" sm="6" xs="12" key={num} className="mb-4">
+                  <Card className="card-certificate">
+                    <div
+                      style={{
+                        height: "250px",
+                        backgroundColor: "#f0f0f0",
+                        borderRadius: "12px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        overflow: "hidden"
+                      }}
                     >
-                      Sign Up
-                    </Button>
-                  </CardBody>
-                </Card>
-              </Col>
-              <Col md="4">
-                <Card
-                  className="card-pricing card-background card-raised"
-                  style={{
-                    backgroundImage:
-                      "url(" + require("assets/img/pricing2.jpg") + ")"
-                  }}
-                >
-                  <CardBody>
-                    <h6 className="category text-info">Professional</h6>
-                    <CardTitle tag="h1">
-                      <small>$</small>
-                      29
-                    </CardTitle>
-                    <ul>
-                      <li>
-                        <b>5GB</b> Disk Space
-                      </li>
-                      <li>
-                        <b>50GB</b> Monthly Bandwidth
-                      </li>
-                      <li>
-                        <b>10</b> Email Accounts
-                      </li>
-                      <li>
-                        <b>Unlimited</b> subdomains
-                      </li>
-                    </ul>
-                    <Button
-                      className="btn-neutral btn-round"
-                      color="default"
-                      href="#pablo"
-                      onClick={(e) => e.preventDefault()}
-                    >
-                      Sign Up
-                    </Button>
-                  </CardBody>
-                </Card>
-              </Col>
-              <Col md="4">
-                <Card className="card-pricing card-plain">
-                  <CardBody>
-                    <h6 className="category">Standard</h6>
-                    <CardTitle tag="h1">
-                      <small>$</small>
-                      17
-                    </CardTitle>
-                    <ul>
-                      <li>
-                        <b>2GB</b> Disk Space
-                      </li>
-                      <li>
-                        <b>25GB</b> Monthly Bandwidth
-                      </li>
-                      <li>
-                        <b>5</b> Email Accounts
-                      </li>
-                      <li>
-                        <b>Unlimited</b> subdomains
-                      </li>
-                    </ul>
-                    <Button
-                      className="btn-round"
-                      color="info"
-                      href="#pablo"
-                      onClick={(e) => e.preventDefault()}
-                    >
-                      Get Started
-                    </Button>
-                  </CardBody>
-                </Card>
-              </Col>
+                      <img
+                        src={require("assets/certificates/cert" + num + ".png")}
+                        alt={"Certificate " + num}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover"
+                        }}
+                      />
+                    </div>
+                  </Card>
+                </Col>
+              ))}
             </Row>
           </Container>
         </div>
