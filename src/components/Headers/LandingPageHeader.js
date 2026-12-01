@@ -49,7 +49,7 @@ function LandingPageHeader() {
         </div>
         <div className="content-center">
           <Container>
-            <h1 className="title">Certification Matters</h1>
+            <h1 className="title">Certification Pathway</h1>
             <div className="text-center">
               <Button
                 className="btn-icon btn-round mr-1"
