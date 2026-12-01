@@ -204,34 +204,67 @@ function LandingPage() {
               </Col>
             </Row>
             <Row className="mt-5">
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
-                <Col md="4" sm="6" xs="12" key={num} className="mb-4">
-                  <Card className="card-certificate">
-                    <div
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
+                const links = {
+                  1: "https://www.uofdjesuit.org/",
+                  2: "https://www.tuskegee.edu/",
+                  3: "https://www.scrum.org/",
+                  4: "https://www.scrum.org/",
+                  5: null,
+                  6: null,
+                  7: null,
+                  8: null,
+                  9: null
+                };
+
+                return (
+                  <Col md="4" sm="6" xs="12" key={num} className="mb-4">
+                    <Card
+                      className="card-certificate"
                       style={{
-                        height: "250px",
-                        backgroundColor: "#f0f0f0",
-                        borderRadius: "12px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        overflow: "hidden",
-                        padding: "15px"
+                        cursor: links[num] ? "pointer" : "default",
+                        transition: "transform 0.2s"
+                      }}
+                      onClick={() => {
+                        if (links[num]) {
+                          window.open(links[num], "_blank");
+                        }
+                      }}
+                      onMouseEnter={(e) => {
+                        if (links[num]) {
+                          e.currentTarget.style.transform = "translateY(-5px)";
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.transform = "translateY(0)";
                       }}
                     >
-                      <img
-                        src={require("assets/certificates/cert" + num + ".png")}
-                        alt={"Certificate " + num}
+                      <div
                         style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "contain"
+                          height: "250px",
+                          backgroundColor: "#f0f0f0",
+                          borderRadius: "12px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          overflow: "hidden",
+                          padding: "15px"
                         }}
-                      />
-                    </div>
-                  </Card>
-                </Col>
-              ))}
+                      >
+                        <img
+                          src={require("assets/certificates/cert" + num + ".png")}
+                          alt={"Certificate " + num}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "contain"
+                          }}
+                        />
+                      </div>
+                    </Card>
+                  </Col>
+                );
+              })}
             </Row>
           </Container>
         </div>
