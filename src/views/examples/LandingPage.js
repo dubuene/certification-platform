@@ -89,7 +89,7 @@ function LandingPage() {
                     className="image-container image-right"
                     style={{
                       backgroundImage:
-                        "url(" + require("assets/img/bg39.jpg") + ")"
+                        "url(" + require("assets/img/escher.png") + ")"
                     }}
                   ></div>
                   <h3>
