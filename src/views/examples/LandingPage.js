@@ -141,8 +141,7 @@ function LandingPage() {
                     <i className="fa fa-quote-right"></i>
                   </div>
                   <CardFooter>
-                    <CardTitle tag="h4">Michael Elijah</CardTitle>
-                    <p className="category">@michaelelijah</p>
+                    <CardTitle tag="h4">Dana</CardTitle>
                   </CardFooter>
                 </Card>
               </Col>
@@ -166,8 +165,7 @@ function LandingPage() {
                     <i className="fa fa-quote-right"></i>
                   </div>
                   <CardFooter>
-                    <CardTitle tag="h4">Olivia Harper</CardTitle>
-                    <p className="category">@oliviaharper</p>
+                    <CardTitle tag="h4">Emma</CardTitle>
                   </CardFooter>
                 </Card>
               </Col>
@@ -191,8 +189,7 @@ function LandingPage() {
                     <i className="fa fa-quote-right"></i>
                   </div>
                   <CardFooter>
-                    <CardTitle tag="h4">James Logan</CardTitle>
-                    <p className="category">@jameslogan</p>
+                    <CardTitle tag="h4">Maxwell</CardTitle>
                   </CardFooter>
                 </Card>
               </Col>
