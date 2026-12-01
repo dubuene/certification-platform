@@ -200,7 +200,7 @@ function LandingPage() {
           <Container>
             <Row>
               <Col className="ml-auto mr-auto text-center" md="12">
-                <h2 className="title">My Certifications</h2>
+                <h2 className="title">My Diplomas and Certifications</h2>
               </Col>
             </Row>
             <Row className="mt-5">
