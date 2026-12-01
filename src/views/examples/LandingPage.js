@@ -89,8 +89,7 @@ function LandingPage() {
                     }}
                   ></div>
                   <h3>
-                    So what does the new record for the lowest level of winter
-                    ice actually mean
+                    Lifetime Scrum.org PSM I and PSPO I credentials sharpen agile delivery, while an MIT xPRO Cybersecurity Certificate and Google AI Professional Badges anchor practical work.
                   </h3>
                   <p>
                     Investing in oneself is one of the most worthwhile commitments you can make, and building capability through structured study pays lasting returns. My lifetime Scrum.org credentials—PSM I and PSPO I—anchor how I approach agile delivery and product value across changing teams and priorities. Even as tools and methods evolve rapidly, a strong foundation in practical frameworks keeps work focused on real outcomes.
