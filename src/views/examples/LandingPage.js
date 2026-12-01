@@ -63,7 +63,7 @@ function LandingPage() {
                     style={{
                       backgroundImage:
                         "url(" + require("assets/img/skylight.png") + ")",
-                      backgroundSize: "contain",
+                      backgroundSize: "cover",
                       backgroundPosition: "center",
                       backgroundRepeat: "no-repeat"
                     }}
