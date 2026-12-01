@@ -215,7 +215,8 @@ function LandingPage() {
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        overflow: "hidden"
+                        overflow: "hidden",
+                        padding: "15px"
                       }}
                     >
                       <img
@@ -224,7 +225,7 @@ function LandingPage() {
                         style={{
                           width: "100%",
                           height: "100%",
-                          objectFit: "cover"
+                          objectFit: "contain"
                         }}
                       />
                     </div>
