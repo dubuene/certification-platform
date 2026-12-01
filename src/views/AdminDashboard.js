@@ -47,7 +47,7 @@ export default function AdminDashboard() {
   const { user, logout } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("users");
+  const [activeTab, setActiveTab] = useState("dashboard");
   const [users, setUsers] = useState([]);
   const [certifications, setCertifications] = useState([]);
   const [stats, setStats] = useState({
@@ -69,6 +69,7 @@ export default function AdminDashboard() {
     userId: ""
   });
   const [message, setMessage] = useState({ type: "", text: "" });
+  const [adminProfile, setAdminProfile] = useState(null);
 
   useEffect(() => {
     if (!user) {
@@ -78,12 +79,26 @@ export default function AdminDashboard() {
 
     if (user.email === SUPER_ADMIN_EMAIL) {
       setIsAdmin(true);
+      loadAdminProfile();
       loadAdminData();
     } else {
       setIsAdmin(false);
       setLoading(false);
     }
   }, [user, navigate]);
+
+  const loadAdminProfile = async () => {
+    try {
+      if (user && user.uid) {
+        const userDoc = await getDoc(doc(db, "users", user.uid));
+        if (userDoc.exists()) {
+          setAdminProfile(userDoc.data());
+        }
+      }
+    } catch (err) {
+      console.error("Error loading admin profile:", err);
+    }
+  };
 
   const loadAdminData = async () => {
     try {
@@ -252,90 +267,156 @@ export default function AdminDashboard() {
   return (
     <>
       <WhiteNavbar />
-      <div className="page-header" style={{ paddingTop: "120px", paddingBottom: "60px", minHeight: "auto" }}>
-        <Container>
-          <Row className="align-items-center">
-            <Col md="8">
-              <h1 className="title">Admin Dashboard</h1>
-              <p className="category">Welcome, {user.email}</p>
-            </Col>
-            <Col md="4" className="text-right">
-              <Button color="danger" outline onClick={handleLogout}>
-                Logout
-              </Button>
-            </Col>
-          </Row>
-        </Container>
-      </div>
+      <div style={{ display: "flex", minHeight: "calc(100vh - 70px)" }}>
+        {/* SIDEBAR NAVIGATION */}
+        <div
+          style={{
+            width: "250px",
+            backgroundColor: "#f8f9fa",
+            borderRight: "1px solid #dee2e6",
+            padding: "30px 0",
+            position: "fixed",
+            height: "calc(100vh - 70px)",
+            overflowY: "auto"
+          }}
+        >
+          <Nav vertical style={{ gap: "10px", paddingLeft: "0" }}>
+            <NavItem style={{ paddingLeft: "0" }}>
+              <NavLink
+                active={activeTab === "dashboard"}
+                onClick={() => setActiveTab("dashboard")}
+                style={{
+                  cursor: "pointer",
+                  paddingLeft: "20px",
+                  paddingRight: "20px",
+                  paddingTop: "10px",
+                  paddingBottom: "10px",
+                  color: activeTab === "dashboard" ? "#667eea" : "#666",
+                  backgroundColor: activeTab === "dashboard" ? "#f0f0ff" : "transparent",
+                  borderLeft: activeTab === "dashboard" ? "4px solid #667eea" : "4px solid transparent"
+                }}
+              >
+                <i className="fas fa-home me-2"></i> Welcome
+              </NavLink>
+            </NavItem>
+            <NavItem style={{ paddingLeft: "0" }}>
+              <NavLink
+                active={activeTab === "users"}
+                onClick={() => setActiveTab("users")}
+                style={{
+                  cursor: "pointer",
+                  paddingLeft: "20px",
+                  paddingRight: "20px",
+                  paddingTop: "10px",
+                  paddingBottom: "10px",
+                  color: activeTab === "users" ? "#667eea" : "#666",
+                  backgroundColor: activeTab === "users" ? "#f0f0ff" : "transparent",
+                  borderLeft: activeTab === "users" ? "4px solid #667eea" : "4px solid transparent"
+                }}
+              >
+                <i className="fas fa-users me-2"></i> Users
+              </NavLink>
+            </NavItem>
+            <NavItem style={{ paddingLeft: "0" }}>
+              <NavLink
+                active={activeTab === "certifications"}
+                onClick={() => setActiveTab("certifications")}
+                style={{
+                  cursor: "pointer",
+                  paddingLeft: "20px",
+                  paddingRight: "20px",
+                  paddingTop: "10px",
+                  paddingBottom: "10px",
+                  color: activeTab === "certifications" ? "#667eea" : "#666",
+                  backgroundColor: activeTab === "certifications" ? "#f0f0ff" : "transparent",
+                  borderLeft: activeTab === "certifications" ? "4px solid #667eea" : "4px solid transparent"
+                }}
+              >
+                <i className="fas fa-certificate me-2"></i> Certifications
+              </NavLink>
+            </NavItem>
+          </Nav>
 
-      <Container className="mb-5 pb-5">
-        {message.text && (
-          <Alert color={message.type} className="mb-4">
-            {message.text}
-          </Alert>
-        )}
+          <div
+            style={{
+              borderTop: "1px solid #dee2e6",
+              marginTop: "20px",
+              paddingTop: "20px",
+              paddingLeft: "20px",
+              paddingRight: "20px"
+            }}
+          >
+            <Button
+              color="danger"
+              outline
+              block
+              size="sm"
+              onClick={handleLogout}
+            >
+              <i className="fas fa-sign-out-alt me-2"></i> Logout
+            </Button>
+          </div>
+        </div>
 
-        {/* Stats Row */}
-        <Row className="mb-5">
-          <Col md="3">
-            <Card>
-              <CardBody className="text-center">
-                <h3 className="text-primary">{stats.totalUsers}</h3>
-                <p className="text-muted">Total Users</p>
-              </CardBody>
-            </Card>
-          </Col>
-          <Col md="3">
-            <Card>
-              <CardBody className="text-center">
-                <h3 className="text-info">{stats.totalCertifications}</h3>
-                <p className="text-muted">Total Certifications</p>
-              </CardBody>
-            </Card>
-          </Col>
-          <Col md="3">
-            <Card>
-              <CardBody className="text-center">
-                <h3 className="text-success">{stats.googleUsers}</h3>
-                <p className="text-muted">Google Auth Users</p>
-              </CardBody>
-            </Card>
-          </Col>
-          <Col md="3">
-            <Card>
-              <CardBody className="text-center">
-                <h3 className="text-warning">{stats.emailUsers}</h3>
-                <p className="text-muted">Email Auth Users</p>
-              </CardBody>
-            </Card>
-          </Col>
-        </Row>
+        {/* MAIN CONTENT */}
+        <div style={{ marginLeft: "250px", flex: 1, padding: "30px 20px" }}>
+              {message.text && (
+            <Alert color={message.type} className="mb-4">
+              {message.text}
+            </Alert>
+          )}
 
-        {/* Tabs */}
-        <Card>
-          <CardBody>
-            <Nav tabs>
-              <NavItem>
-                <NavLink
-                  active={activeTab === "users"}
-                  onClick={() => setActiveTab("users")}
-                  style={{ cursor: "pointer" }}
-                >
-                  Users
-                </NavLink>
-              </NavItem>
-              <NavItem>
-                <NavLink
-                  active={activeTab === "certifications"}
-                  onClick={() => setActiveTab("certifications")}
-                  style={{ cursor: "pointer" }}
-                >
-                  Certifications
-                </NavLink>
-              </NavItem>
-            </Nav>
+          <TabContent activeTab={activeTab}>
+              {/* Dashboard Tab */}
+              <TabPane tabId="dashboard">
+                <div className="mt-4">
+                  <div className="mb-5">
+                    <h2 style={{ fontSize: "32px", fontWeight: "bold" }}>
+                      Welcome, <span style={{ color: "#667eea" }}>{adminProfile?.displayName || user.email}</span>
+                    </h2>
+                    <p className="text-muted" style={{ fontSize: "16px" }}>
+                      Here's an overview of your platform
+                    </p>
+                  </div>
 
-            <TabContent activeTab={activeTab}>
+                  {/* Stats Row */}
+                  <Row className="mb-5">
+                    <Col md="3" sm="6" xs="12" className="mb-4">
+                      <Card>
+                        <CardBody className="text-center">
+                          <h3 className="text-primary">{stats.totalUsers}</h3>
+                          <p className="text-muted">Total Users</p>
+                        </CardBody>
+                      </Card>
+                    </Col>
+                    <Col md="3" sm="6" xs="12" className="mb-4">
+                      <Card>
+                        <CardBody className="text-center">
+                          <h3 className="text-info">{stats.totalCertifications}</h3>
+                          <p className="text-muted">Total Certifications</p>
+                        </CardBody>
+                      </Card>
+                    </Col>
+                    <Col md="3" sm="6" xs="12" className="mb-4">
+                      <Card>
+                        <CardBody className="text-center">
+                          <h3 className="text-success">{stats.googleUsers}</h3>
+                          <p className="text-muted">Google Auth Users</p>
+                        </CardBody>
+                      </Card>
+                    </Col>
+                    <Col md="3" sm="6" xs="12" className="mb-4">
+                      <Card>
+                        <CardBody className="text-center">
+                          <h3 className="text-warning">{stats.emailUsers}</h3>
+                          <p className="text-muted">Email Auth Users</p>
+                        </CardBody>
+                      </Card>
+                    </Col>
+                  </Row>
+                </div>
+              </TabPane>
+
               {/* Users Tab */}
               <TabPane tabId="users">
                 <div className="mt-4">
@@ -446,9 +527,9 @@ export default function AdminDashboard() {
                 </div>
               </TabPane>
             </TabContent>
-          </CardBody>
-        </Card>
-      </Container>
+          </Container>
+        </div>
+      </div>
 
       {/* Edit User Modal */}
       <Modal isOpen={showUserModal} toggle={() => setShowUserModal(false)}>
