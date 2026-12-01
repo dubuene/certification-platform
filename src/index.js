@@ -42,6 +42,7 @@ import ProfilePage from "views/examples/ProfilePage.js";
 import Sections from "views/Sections.js";
 import SignupPage from "views/examples/SignupPage.js";
 // certification platform pages
+import CertificationLanding from "views/CertificationLanding.js";
 import CertificationLogin from "views/CertificationLogin.js";
 import CertificationDashboard from "views/CertificationDashboard.js";
 import CertificationProfile from "views/CertificationProfile.js";
@@ -53,6 +54,7 @@ root.render(
   <BrowserRouter>
     <AuthProvider>
       <Routes>
+        <Route path="/" element={<CertificationLanding />} />
         <Route path="/certification-login" element={<CertificationLogin />} />
         <Route path="/certification-dashboard" element={<CertificationDashboard />} />
         <Route path="/certification-profile/:userId" element={<CertificationProfile />} />
@@ -71,8 +73,7 @@ root.render(
         <Route path="/profile-page" element={<ProfilePage />} />
         <Route path="/sections" element={<Sections />} />
         <Route path="/sign-up" element={<SignupPage />} />
-        <Route path="/" element={<Navigate to="/certification-login" replace />} />
-        <Route path="*" element={<Navigate to="/certification-login" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AuthProvider>
   </BrowserRouter>
