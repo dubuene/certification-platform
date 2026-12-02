@@ -94,10 +94,15 @@ function LandingPage() {
             0% { transform: translateX(100%); }
             100% { transform: translateX(-100%); }
           }
+          @keyframes pulse {
+            0%, 100% { transform: scale(1) rotateY(0deg); }
+            50% { transform: scale(1.08) rotateY(5deg); }
+          }
           .ticker-tape {
             display: flex;
             animation: ticker 30s linear infinite;
             gap: 30px;
+            perspective: 1000px;
           }
           .ticker-tape:hover {
             animation-play-state: paused;
@@ -111,11 +116,31 @@ function LandingPage() {
             justify-content: center;
             border-radius: 8px;
             cursor: pointer;
-            transition: transform 0.2s;
+            transition: transform 0.3s ease;
             padding: 8px;
+            animation: pulse 3s ease-in-out infinite;
           }
+          .ticker-item:nth-child(1) { animation-delay: 0s; }
+          .ticker-item:nth-child(2) { animation-delay: 0.3s; }
+          .ticker-item:nth-child(3) { animation-delay: 0.6s; }
+          .ticker-item:nth-child(4) { animation-delay: 0.9s; }
+          .ticker-item:nth-child(5) { animation-delay: 1.2s; }
+          .ticker-item:nth-child(6) { animation-delay: 1.5s; }
+          .ticker-item:nth-child(7) { animation-delay: 1.8s; }
+          .ticker-item:nth-child(8) { animation-delay: 2.1s; }
+          .ticker-item:nth-child(9) { animation-delay: 2.4s; }
+          .ticker-item:nth-child(10) { animation-delay: 0s; }
+          .ticker-item:nth-child(11) { animation-delay: 0.3s; }
+          .ticker-item:nth-child(12) { animation-delay: 0.6s; }
+          .ticker-item:nth-child(13) { animation-delay: 0.9s; }
+          .ticker-item:nth-child(14) { animation-delay: 1.2s; }
+          .ticker-item:nth-child(15) { animation-delay: 1.5s; }
+          .ticker-item:nth-child(16) { animation-delay: 1.8s; }
+          .ticker-item:nth-child(17) { animation-delay: 2.1s; }
+          .ticker-item:nth-child(18) { animation-delay: 2.4s; }
           .ticker-item:hover {
-            transform: scale(1.05);
+            animation-play-state: paused;
+            transform: scale(1.15) rotateY(0deg);
           }
         `}</style>
         <div className="section" style={{ backgroundColor: "white", padding: "30px 0", marginTop: "-5px" }}>
