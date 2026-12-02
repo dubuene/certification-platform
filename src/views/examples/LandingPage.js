@@ -239,116 +239,136 @@ function LandingPage() {
             </Row>
           </Container>
         </div>
-        <div className="section">
-          <Container>
+        <div className="section" style={{ backgroundColor: "white", padding: "60px 0" }}>
+          <Container fluid>
             <Row>
               <Col className="ml-auto mr-auto text-center" md="12">
-                <h2 className="title">My Diplomas and Certifications</h2>
+                <h2 className="title" style={{ marginBottom: "40px" }}>My Diplomas and Certifications</h2>
               </Col>
             </Row>
-            <Row className="mt-5">
+            <Row>
               <Col md="12">
-                <Carousel activeIndex={activeIndex} next={next} previous={previous}>
-                  <CarouselIndicators
-                    items={[0, 1, 2, 3, 4, 5, 6, 7, 8]}
-                    activeIndex={activeIndex}
-                    onClickHandler={goToIndex}
-                  />
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num, idx) => {
-                    const links = {
-                      1: "https://www.uofdjesuit.org/",
-                      2: "https://www.tuskegee.edu/",
-                      3: "https://www.credly.com/badges/462cee2c-4d22-4aad-bbdb-68d46fc5475a",
-                      4: "https://www.credly.com/badges/09f2ef45-573b-48de-932d-3a4dd872f566",
-                      5: null,
-                      6: null,
-                      7: null,
-                      8: null,
-                      9: null
-                    };
+                <div style={{
+                  overflow: "hidden",
+                  backgroundColor: "white",
+                  borderRadius: "12px",
+                  padding: "30px 0"
+                }}>
+                  <style>{`
+                    @keyframes ticker {
+                      0% {
+                        transform: translateX(100%);
+                      }
+                      100% {
+                        transform: translateX(-100%);
+                      }
+                    }
 
-                    return (
-                      <CarouselItem
-                        onExiting={onExiting}
-                        onExited={onExited}
-                        key={num}
-                      >
-                        <div style={{ display: "flex", justifyContent: "center" }}>
-                          <Card
-                            className="card-certificate"
+                    .ticker-tape {
+                      display: flex;
+                      animation: ticker 60s linear infinite;
+                      gap: 30px;
+                    }
+
+                    .ticker-tape:hover {
+                      animation-play-state: paused;
+                    }
+
+                    .ticker-item {
+                      flex-shrink: 0;
+                      width: 200px;
+                      height: 200px;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      border-radius: 12px;
+                      cursor: pointer;
+                      transition: transform 0.2s;
+                      padding: 15px;
+                    }
+
+                    .ticker-item:hover {
+                      transform: scale(1.05);
+                    }
+                  `}
+
+                  <div className="ticker-tape">
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
+                      const links = {
+                        1: "https://www.uofdjesuit.org/",
+                        2: "https://www.tuskegee.edu/",
+                        3: "https://www.credly.com/badges/462cee2c-4d22-4aad-bbdb-68d46fc5475a",
+                        4: "https://www.credly.com/badges/09f2ef45-573b-48de-932d-3a4dd872f566",
+                        5: null,
+                        6: null,
+                        7: null,
+                        8: null,
+                        9: null
+                      };
+
+                      return (
+                        <div
+                          key={num}
+                          className="ticker-item"
+                          style={{ backgroundColor: colors[num - 1] }}
+                          onClick={() => {
+                            if (links[num]) {
+                              window.open(links[num], "_blank");
+                            }
+                          }}
+                        >
+                          <img
+                            src={require("assets/certificates/cert" + num + ".png")}
+                            alt={"Certificate " + num}
                             style={{
-                              cursor: links[num] ? "pointer" : "default",
-                              transition: "transform 0.2s",
-                              backgroundColor: getCardColor(idx),
-                              width: "500px",
-                              border: "none"
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "contain"
                             }}
-                            onClick={() => {
-                              if (links[num]) {
-                                window.open(links[num], "_blank");
-                              }
-                            }}
-                            onMouseEnter={(e) => {
-                              if (links[num]) {
-                                e.currentTarget.style.transform = "translateY(-5px)";
-                              }
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.transform = "translateY(0)";
-                            }}
-                          >
-                            <div
-                              style={{
-                                height: "350px",
-                                backgroundColor: getCardColor(idx),
-                                borderRadius: "12px",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                overflow: "hidden",
-                                padding: "15px"
-                              }}
-                            >
-                              <img
-                                src={require("assets/certificates/cert" + num + ".png")}
-                                alt={"Certificate " + num}
-                                style={{
-                                  width: "100%",
-                                  height: "100%",
-                                  objectFit: "contain"
-                                }}
-                              />
-                            </div>
-                          </Card>
+                          />
                         </div>
-                      </CarouselItem>
-                    );
-                  })}
-                  <a
-                    className="carousel-control-prev"
-                    data-slide="prev"
-                    href="#pablo"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      previous();
-                    }}
-                    role="button"
-                  >
-                    <i className="now-ui-icons arrows-1_minimal-left"></i>
-                  </a>
-                  <a
-                    className="carousel-control-next"
-                    data-slide="next"
-                    href="#pablo"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      next();
-                    }}
-                    role="button"
-                  >
-                    <i className="now-ui-icons arrows-1_minimal-right"></i>
-                  </a>
-                </Carousel>
+                      );
+                    })}
+
+                    {/* Duplicate for seamless loop */}
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
+                      const links = {
+                        1: "https://www.uofdjesuit.org/",
+                        2: "https://www.tuskegee.edu/",
+                        3: "https://www.credly.com/badges/462cee2c-4d22-4aad-bbdb-68d46fc5475a",
+                        4: "https://www.credly.com/badges/09f2ef45-573b-48de-932d-3a4dd872f566",
+                        5: null,
+                        6: null,
+                        7: null,
+                        8: null,
+                        9: null
+                      };
+
+                      return (
+                        <div
+                          key={`duplicate-${num}`}
+                          className="ticker-item"
+                          style={{ backgroundColor: colors[num - 1] }}
+                          onClick={() => {
+                            if (links[num]) {
+                              window.open(links[num], "_blank");
+                            }
+                          }}
+                        >
+                          <img
+                            src={require("assets/certificates/cert" + num + ".png")}
+                            alt={"Certificate " + num}
+                            style={{
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "contain"
+                            }}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               </Col>
             </Row>
           </Container>
