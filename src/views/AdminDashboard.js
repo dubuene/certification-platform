@@ -479,9 +479,18 @@ export default function AdminDashboard() {
                 </p>
               </div>
             </div>
-            <Button color="danger" onClick={handleLogout} size="sm">
-              <i className="now-ui-icons ui-1_lock-circle-open"></i> Logout
-            </Button>
+            <div style={{ display: "flex", gap: "10px" }}>
+              <Button
+                color="info"
+                onClick={() => window.open("/", "_blank")}
+                size="sm"
+              >
+                <i className="now-ui-icons arrows-1_share-66"></i> View Site
+              </Button>
+              <Button color="danger" onClick={handleLogout} size="sm">
+                <i className="now-ui-icons ui-1_lock-circle-open"></i> Logout
+              </Button>
+            </div>
           </div>
 
           {/* Page Content */}
