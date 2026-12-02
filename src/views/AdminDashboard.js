@@ -64,7 +64,7 @@ export default function AdminDashboard() {
   const [selectedCert, setSelectedCert] = useState(null);
   const [isNewUser, setIsNewUser] = useState(false);
   const [isNewCert, setIsNewCert] = useState(false);
-  const [userForm, setUserForm] = useState({ displayName: "", email: "", permission: "member", role: "" });
+  const [userForm, setUserForm] = useState({ displayName: "", email: "", permission: "member", role: "", createdAt: "" });
   const [certForm, setCertForm] = useState({
     title: "",
     issuer: "",
@@ -141,7 +141,7 @@ export default function AdminDashboard() {
   const handleAddUser = () => {
     setIsNewUser(true);
     setSelectedUser(null);
-    setUserForm({ displayName: "", email: "", permission: "member", role: "" });
+    setUserForm({ displayName: "", email: "", permission: "member", role: "", createdAt: new Date().toISOString().split('T')[0] });
     setShowUserModal(true);
   };
 
@@ -152,7 +152,8 @@ export default function AdminDashboard() {
       displayName: user.displayName || "",
       email: user.email || "",
       permission: user.permission || "member",
-      role: user.role || ""
+      role: user.role || "",
+      createdAt: user.createdAt ? user.createdAt.split('T')[0] : ""
     });
     setShowUserModal(true);
   };
@@ -169,11 +170,14 @@ export default function AdminDashboard() {
       if (isNewUser) {
         await addDoc(collection(db, "users"), {
           ...saveData,
-          createdAt: new Date().toISOString(),
+          createdAt: userForm.createdAt ? new Date(userForm.createdAt).toISOString() : new Date().toISOString(),
           authMethod: "email"
         });
         setMessage({ type: "success", text: "User created successfully" });
       } else if (selectedUser) {
+        if (userForm.createdAt) {
+          saveData.createdAt = new Date(userForm.createdAt).toISOString();
+        }
         await updateDoc(doc(db, "users", selectedUser.id), saveData);
         setMessage({ type: "success", text: "User updated successfully" });
       }
@@ -1065,6 +1069,16 @@ export default function AdminDashboard() {
                 placeholder="e.g., Manager, Developer, Analyst"
                 value={userForm.role}
                 onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}
+              />
+            </FormGroup>
+            <FormGroup>
+              <Label for="createdAt">Join Date</Label>
+              <Input
+                type="date"
+                name="createdAt"
+                id="createdAt"
+                value={userForm.createdAt}
+                onChange={(e) => setUserForm({ ...userForm, createdAt: e.target.value })}
               />
             </FormGroup>
           </Form>
