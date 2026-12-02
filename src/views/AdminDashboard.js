@@ -215,6 +215,16 @@ export default function AdminDashboard() {
     setShowCertModal(true);
   };
 
+  const updateCertificationCount = async (userId) => {
+    try {
+      const userCertsSnapshot = await getDocs(query(collection(db, "certifications"), where("userId", "==", userId)));
+      const count = userCertsSnapshot.size;
+      await updateDoc(doc(db, "users", userId), { certificationCount: count });
+    } catch (error) {
+      console.error("Error updating certification count:", error);
+    }
+  };
+
   const handleCertSave = async () => {
     try {
       // Validate required fields
@@ -239,11 +249,18 @@ export default function AdminDashboard() {
         });
         console.log("Certification created with ID:", docRef.id);
         setMessage({ type: "success", text: "Certification created successfully!" });
+        // Update certification count
+        await updateCertificationCount(certForm.userId);
       } else if (selectedCert) {
         console.log("Updating certification:", certData);
         await updateDoc(doc(db, "certifications", selectedCert.id), certData);
         console.log("Certification updated");
         setMessage({ type: "success", text: "Certification updated successfully!" });
+        // Update certification count if userId changed
+        if (selectedCert.userId !== certForm.userId) {
+          await updateCertificationCount(selectedCert.userId);
+          await updateCertificationCount(certForm.userId);
+        }
       }
 
       setShowCertModal(false);
@@ -258,8 +275,15 @@ export default function AdminDashboard() {
   const handleCertDelete = async (certId) => {
     if (window.confirm("Are you sure you want to delete this certification?")) {
       try {
+        const certDoc = await getDoc(doc(db, "certifications", certId));
+        const certUserId = certDoc.data().userId;
+
         await deleteDoc(doc(db, "certifications", certId));
         setMessage({ type: "success", text: "Certification deleted successfully" });
+
+        // Update certification count
+        await updateCertificationCount(certUserId);
+
         loadAdminData();
       } catch (error) {
         setMessage({ type: "danger", text: "Error deleting certification: " + error.message });

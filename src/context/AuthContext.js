@@ -33,7 +33,7 @@ export function AuthProvider({ children }) {
                 displayName: authUser.displayName || "",
                 photoURL: authUser.photoURL || "",
                 bio: "",
-                company: "",
+                certificationCount: 0,
                 title: "",
                 createdAt: new Date(),
                 certifications: []
