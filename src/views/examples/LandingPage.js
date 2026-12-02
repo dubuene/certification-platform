@@ -95,14 +95,13 @@ function LandingPage() {
             100% { transform: translateX(-100%); }
           }
           @keyframes pulse {
-            0%, 100% { transform: scale(1) rotateY(0deg); }
-            50% { transform: scale(1.08) rotateY(5deg); }
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.1); opacity: 1; }
           }
           .ticker-tape {
             display: flex;
             animation: ticker 30s linear infinite;
             gap: 30px;
-            perspective: 1000px;
           }
           .ticker-tape:hover {
             animation-play-state: paused;
@@ -140,7 +139,8 @@ function LandingPage() {
           .ticker-item:nth-child(18) { animation-delay: 2.4s; }
           .ticker-item:hover {
             animation-play-state: paused;
-            transform: scale(1.15) rotateY(0deg);
+            transform: scale(1.15);
+            opacity: 1;
           }
         `}</style>
         <div className="section" style={{ backgroundColor: "white", padding: "30px 0", marginTop: "-5px" }}>
