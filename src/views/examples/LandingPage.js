@@ -96,7 +96,7 @@ function LandingPage() {
           }
           .ticker-tape {
             display: flex;
-            animation: ticker 60s linear infinite;
+            animation: ticker 30s linear infinite;
             gap: 30px;
           }
           .ticker-tape:hover {
@@ -104,15 +104,15 @@ function LandingPage() {
           }
           .ticker-item {
             flex-shrink: 0;
-            width: 150px;
-            height: 150px;
+            width: 80px;
+            height: 80px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 12px;
+            border-radius: 8px;
             cursor: pointer;
             transition: transform 0.2s;
-            padding: 15px;
+            padding: 8px;
           }
           .ticker-item:hover {
             transform: scale(1.05);
@@ -143,7 +143,6 @@ function LandingPage() {
                     <div
                       key={num}
                       className="ticker-item"
-                      style={{ backgroundColor: colors[num - 1] }}
                       onClick={() => {
                         if (links[num]) {
                           window.open(links[num], "_blank");
@@ -181,7 +180,6 @@ function LandingPage() {
                     <div
                       key={`duplicate-${num}`}
                       className="ticker-item"
-                      style={{ backgroundColor: colors[num - 1] }}
                       onClick={() => {
                         if (links[num]) {
                           window.open(links[num], "_blank");
@@ -383,7 +381,7 @@ function LandingPage() {
 
                     .ticker-tape {
                       display: flex;
-                      animation: ticker 60s linear infinite;
+                      animation: ticker 30s linear infinite;
                       gap: 30px;
                     }
 
@@ -393,15 +391,15 @@ function LandingPage() {
 
                     .ticker-item {
                       flex-shrink: 0;
-                      width: 200px;
-                      height: 200px;
+                      width: 80px;
+                      height: 80px;
                       display: flex;
                       align-items: center;
                       justify-content: center;
-                      border-radius: 12px;
+                      border-radius: 8px;
                       cursor: pointer;
                       transition: transform 0.2s;
-                      padding: 15px;
+                      padding: 8px;
                     }
 
                     .ticker-item:hover {
@@ -427,7 +425,6 @@ function LandingPage() {
                         <div
                           key={num}
                           className="ticker-item"
-                          style={{ backgroundColor: colors[num - 1] }}
                           onClick={() => {
                             if (links[num]) {
                               window.open(links[num], "_blank");
@@ -465,7 +462,6 @@ function LandingPage() {
                         <div
                           key={`duplicate-${num}`}
                           className="ticker-item"
-                          style={{ backgroundColor: colors[num - 1] }}
                           onClick={() => {
                             if (links[num]) {
                               window.open(links[num], "_blank");
