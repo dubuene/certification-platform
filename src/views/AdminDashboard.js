@@ -152,12 +152,20 @@ export default function AdminDashboard() {
   const handleUserEdit = (user) => {
     setIsNewUser(false);
     setSelectedUser(user);
+    let createdAtStr = "";
+    if (user.createdAt) {
+      if (typeof user.createdAt === 'string') {
+        createdAtStr = user.createdAt.split('T')[0];
+      } else if (user.createdAt.toDate) {
+        createdAtStr = user.createdAt.toDate().toISOString().split('T')[0];
+      }
+    }
     setUserForm({
       displayName: user.displayName || "",
       email: user.email || "",
       permission: user.permission || "member",
       role: user.role || "",
-      createdAt: user.createdAt ? user.createdAt.split('T')[0] : ""
+      createdAt: createdAtStr
     });
     setShowUserModal(true);
   };
