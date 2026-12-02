@@ -11,7 +11,7 @@ import FooterDefault from "components/Footers/FooterDefault";
 
 export default function CertificationDashboard() {
   const navigate = useNavigate();
-  const { user, userProfile, logout } = useAuth();
+  const { user, userProfile, logout, loading: authLoading } = useAuth();
   const [certifications, setCertifications] = useState([]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
@@ -26,12 +26,15 @@ export default function CertificationDashboard() {
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
+    if (authLoading) {
+      return;
+    }
     if (!user) {
       navigate("/certification-login");
       return;
     }
     loadCertifications();
-  }, [user, navigate]);
+  }, [user, authLoading, navigate]);
 
   const loadCertifications = async () => {
     if (!user) return;

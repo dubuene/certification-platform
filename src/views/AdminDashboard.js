@@ -45,7 +45,7 @@ const SUPER_ADMIN_EMAIL = "dubeune@gmail.com";
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, logout, loading: authLoading } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("dashboard");
@@ -76,6 +76,10 @@ export default function AdminDashboard() {
   const [adminProfile, setAdminProfile] = useState(null);
 
   useEffect(() => {
+    if (authLoading) {
+      return;
+    }
+
     if (!user) {
       navigate("/certification-login");
       return;
@@ -89,7 +93,7 @@ export default function AdminDashboard() {
       setIsAdmin(false);
       setLoading(false);
     }
-  }, [user, navigate]);
+  }, [user, authLoading, navigate]);
 
   const loadAdminProfile = async () => {
     try {
