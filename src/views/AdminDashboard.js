@@ -410,6 +410,43 @@ export default function AdminDashboard() {
             >
               <i className="now-ui-icons education_paper" style={{ marginRight: "10px" }}></i> Certifications
             </a>
+            <hr style={{ borderColor: "rgba(255,255,255,0.2)", margin: "12px 0" }} />
+            <a
+              href="#pablo"
+              onClick={(e) => {
+                e.preventDefault();
+                setActiveTab("profile");
+              }}
+              style={{
+                padding: "12px 15px",
+                borderRadius: "6px",
+                backgroundColor: activeTab === "profile" ? "#51cbce" : "transparent",
+                color: "white",
+                textDecoration: "none",
+                cursor: "pointer",
+                transition: "background-color 0.2s"
+              }}
+            >
+              <i className="now-ui-icons users_single-02" style={{ marginRight: "10px" }}></i> Profile
+            </a>
+            <a
+              href="#pablo"
+              onClick={(e) => {
+                e.preventDefault();
+                handleLogout();
+              }}
+              style={{
+                padding: "12px 15px",
+                borderRadius: "6px",
+                backgroundColor: "transparent",
+                color: "white",
+                textDecoration: "none",
+                cursor: "pointer",
+                transition: "background-color 0.2s"
+              }}
+            >
+              <i className="now-ui-icons ui-1_lock-circle-open" style={{ marginRight: "10px" }}></i> Logout
+            </a>
           </div>
         </div>
 
@@ -585,6 +622,18 @@ export default function AdminDashboard() {
                   <NavItem>
                     <NavLink
                       href="#pablo"
+                      active={activeTab === "profile"}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setActiveTab("profile");
+                      }}
+                    >
+                      Profile
+                    </NavLink>
+                  </NavItem>
+                  <NavItem>
+                    <NavLink
+                      href="#pablo"
                       active={activeTab === "dashboard"}
                       onClick={(e) => {
                         e.preventDefault();
@@ -622,6 +671,41 @@ export default function AdminDashboard() {
               </CardHeader>
               <CardBody>
                 <TabContent activeTab={activeTab}>
+                  {/* Profile Tab */}
+                  <TabPane tabId="profile">
+                    <Row>
+                      <Col md="6">
+                        <Card>
+                          <CardHeader>
+                            <h4>Admin Profile</h4>
+                          </CardHeader>
+                          <CardBody>
+                            <div style={{ marginBottom: "20px" }}>
+                              <label style={{ fontWeight: "600", color: "#525f7f" }}>Display Name</label>
+                              <p style={{ marginTop: "5px", fontSize: "14px" }}>{adminProfile?.displayName || "N/A"}</p>
+                            </div>
+                            <div style={{ marginBottom: "20px" }}>
+                              <label style={{ fontWeight: "600", color: "#525f7f" }}>Email</label>
+                              <p style={{ marginTop: "5px", fontSize: "14px" }}>{adminProfile?.email || "N/A"}</p>
+                            </div>
+                            <div style={{ marginBottom: "20px" }}>
+                              <label style={{ fontWeight: "600", color: "#525f7f" }}>Role</label>
+                              <p style={{ marginTop: "5px", fontSize: "14px" }}>{adminProfile?.role || "Administrator"}</p>
+                            </div>
+                            <div style={{ marginBottom: "20px" }}>
+                              <label style={{ fontWeight: "600", color: "#525f7f" }}>Certifications Managed</label>
+                              <p style={{ marginTop: "5px", fontSize: "14px" }}>{stats.totalCertifications}</p>
+                            </div>
+                            <div style={{ marginBottom: "20px" }}>
+                              <label style={{ fontWeight: "600", color: "#525f7f" }}>Users Managed</label>
+                              <p style={{ marginTop: "5px", fontSize: "14px" }}>{stats.totalUsers}</p>
+                            </div>
+                          </CardBody>
+                        </Card>
+                      </Col>
+                    </Row>
+                  </TabPane>
+
                   {/* Dashboard Tab */}
                   <TabPane tabId="dashboard">
                     <Row>
