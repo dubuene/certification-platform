@@ -15,37 +15,43 @@ export function AuthProvider({ children }) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    // Start by checking if there's already a session
+    setLoading(true);
+
     const unsubscribe = onAuthStateChanged(auth, async (authUser) => {
-      setLoading(true);
-      if (authUser) {
-        setUser(authUser);
-        try {
-          const profileDoc = await getDoc(doc(db, "users", authUser.uid));
-          if (profileDoc.exists()) {
-            setUserProfile(profileDoc.data());
-          } else {
-            const newProfile = {
-              uid: authUser.uid,
-              email: authUser.email,
-              displayName: authUser.displayName || "",
-              photoURL: authUser.photoURL || "",
-              bio: "",
-              company: "",
-              title: "",
-              createdAt: new Date(),
-              certifications: []
-            };
-            await setDoc(doc(db, "users", authUser.uid), newProfile);
-            setUserProfile(newProfile);
+      try {
+        if (authUser) {
+          setUser(authUser);
+          try {
+            const profileDoc = await getDoc(doc(db, "users", authUser.uid));
+            if (profileDoc.exists()) {
+              setUserProfile(profileDoc.data());
+            } else {
+              const newProfile = {
+                uid: authUser.uid,
+                email: authUser.email,
+                displayName: authUser.displayName || "",
+                photoURL: authUser.photoURL || "",
+                bio: "",
+                company: "",
+                title: "",
+                createdAt: new Date(),
+                certifications: []
+              };
+              await setDoc(doc(db, "users", authUser.uid), newProfile);
+              setUserProfile(newProfile);
+            }
+          } catch (err) {
+            console.error("Profile error:", err);
+            setError(err.message);
           }
-        } catch (err) {
-          setError(err.message);
+        } else {
+          setUser(null);
+          setUserProfile(null);
         }
-      } else {
-        setUser(null);
-        setUserProfile(null);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     });
 
     return unsubscribe;
