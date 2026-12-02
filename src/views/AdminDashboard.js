@@ -37,8 +37,7 @@ import {
   query,
   where
 } from "firebase/firestore";
-import { db, storage } from "config/firebaseConfig";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { db } from "config/firebaseConfig";
 import WhiteNavbar from "components/Navbars/WhiteNavbar";
 import FooterDefault from "components/Footers/FooterDefault";
 
@@ -73,7 +72,6 @@ export default function AdminDashboard() {
     credentialUrl: "",
     userId: ""
   });
-  const [certImage, setCertImage] = useState(null);
   const [message, setMessage] = useState({ type: "", text: "" });
   const [adminProfile, setAdminProfile] = useState(null);
 
@@ -201,7 +199,6 @@ export default function AdminDashboard() {
       credentialUrl: "",
       userId: users.length > 0 ? users[0].id : ""
     });
-    setCertImage(null);
     setShowCertModal(true);
   };
 
@@ -215,7 +212,6 @@ export default function AdminDashboard() {
       credentialUrl: cert.credentialUrl || "",
       userId: cert.userId || ""
     });
-    setCertImage(null);
     setShowCertModal(true);
   };
 
@@ -235,20 +231,6 @@ export default function AdminDashboard() {
         userId: certForm.userId
       };
 
-      // Try to upload image if provided (but don't block if it fails)
-      if (certImage) {
-        try {
-          const certId = isNewCert ? Date.now().toString() : selectedCert.id;
-          const storageRef = ref(storage, `certifications/${certId}`);
-          await uploadBytes(storageRef, certImage);
-          certData.imageUrl = await getDownloadURL(storageRef);
-          console.log("Image uploaded successfully");
-        } catch (imgError) {
-          console.warn("Image upload failed, continuing without image:", imgError);
-          // Continue even if image upload fails
-        }
-      }
-
       if (isNewCert) {
         console.log("Creating new certification:", certData);
         const docRef = await addDoc(collection(db, "certifications"), {
@@ -266,7 +248,6 @@ export default function AdminDashboard() {
 
       setShowCertModal(false);
       setIsNewCert(false);
-      setCertImage(null);
       await loadAdminData();
     } catch (error) {
       console.error("Error saving certification:", error);
@@ -1011,30 +992,6 @@ export default function AdminDashboard() {
                   </option>
                 ))}
               </Input>
-            </FormGroup>
-            <FormGroup>
-              <Label>Certificate Image (Optional)</Label>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <input
-                  type="file"
-                  id="certImage"
-                  accept="image/*"
-                  onChange={(e) => setCertImage(e.target.files[0])}
-                  style={{ display: "none" }}
-                />
-                <Button
-                  color="info"
-                  onClick={() => document.getElementById("certImage").click()}
-                  size="sm"
-                >
-                  <i className="now-ui-icons ui-1_cloud-upload-94"></i> Upload Image
-                </Button>
-                {certImage && (
-                  <span style={{ fontSize: "12px", color: "#51cbce" }}>
-                    ✓ {certImage.name}
-                  </span>
-                )}
-              </div>
             </FormGroup>
           </Form>
         </ModalBody>
