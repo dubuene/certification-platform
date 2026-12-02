@@ -498,7 +498,7 @@ export default function AdminDashboard() {
             <div style={{ display: "flex", gap: "10px" }}>
               <Button
                 color="info"
-                onClick={() => window.open("/", "_blank")}
+                onClick={() => window.open(window.location.origin, "_blank")}
                 size="sm"
               >
                 <i className="now-ui-icons arrows-1_share-66"></i> View Site
