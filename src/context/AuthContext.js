@@ -34,7 +34,7 @@ export function AuthProvider({ children }) {
                 photoURL: authUser.photoURL || "",
                 bio: "",
                 certificationCount: 0,
-                title: "",
+                role: "",
                 createdAt: new Date(),
                 certifications: []
               };

@@ -64,7 +64,7 @@ export default function AdminDashboard() {
   const [selectedCert, setSelectedCert] = useState(null);
   const [isNewUser, setIsNewUser] = useState(false);
   const [isNewCert, setIsNewCert] = useState(false);
-  const [userForm, setUserForm] = useState({ displayName: "", email: "", role: "member" });
+  const [userForm, setUserForm] = useState({ displayName: "", email: "", permission: "member", role: "" });
   const [certForm, setCertForm] = useState({
     title: "",
     issuer: "",
@@ -141,7 +141,7 @@ export default function AdminDashboard() {
   const handleAddUser = () => {
     setIsNewUser(true);
     setSelectedUser(null);
-    setUserForm({ displayName: "", email: "", role: "member" });
+    setUserForm({ displayName: "", email: "", permission: "member", role: "" });
     setShowUserModal(true);
   };
 
@@ -151,22 +151,30 @@ export default function AdminDashboard() {
     setUserForm({
       displayName: user.displayName || "",
       email: user.email || "",
-      role: user.role || "member"
+      permission: user.permission || "member",
+      role: user.role || ""
     });
     setShowUserModal(true);
   };
 
   const handleUserSave = async () => {
     try {
+      const saveData = {
+        displayName: userForm.displayName,
+        email: userForm.email,
+        permission: userForm.permission,
+        role: userForm.role
+      };
+
       if (isNewUser) {
         await addDoc(collection(db, "users"), {
-          ...userForm,
+          ...saveData,
           createdAt: new Date().toISOString(),
           authMethod: "email"
         });
         setMessage({ type: "success", text: "User created successfully" });
       } else if (selectedUser) {
-        await updateDoc(doc(db, "users", selectedUser.id), userForm);
+        await updateDoc(doc(db, "users", selectedUser.id), saveData);
         setMessage({ type: "success", text: "User updated successfully" });
       }
       setShowUserModal(false);
@@ -929,17 +937,28 @@ export default function AdminDashboard() {
               />
             </FormGroup>
             <FormGroup>
-              <Label for="role">Role</Label>
+              <Label for="permission">Permission Level</Label>
               <Input
                 type="select"
-                name="role"
-                id="role"
-                value={userForm.role}
-                onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}
+                name="permission"
+                id="permission"
+                value={userForm.permission}
+                onChange={(e) => setUserForm({ ...userForm, permission: e.target.value })}
               >
                 <option value="member">Member</option>
                 <option value="admin">Admin</option>
               </Input>
+            </FormGroup>
+            <FormGroup>
+              <Label for="role">Role/Title</Label>
+              <Input
+                type="text"
+                name="role"
+                id="role"
+                placeholder="e.g., Manager, Developer, Analyst"
+                value={userForm.role}
+                onChange={(e) => setUserForm({ ...userForm, role: e.target.value })}
+              />
             </FormGroup>
           </Form>
         </ModalBody>
