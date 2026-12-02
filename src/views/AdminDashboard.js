@@ -693,6 +693,20 @@ export default function AdminDashboard() {
                               <p style={{ marginTop: "5px", fontSize: "14px" }}>{adminProfile?.role || "Administrator"}</p>
                             </div>
                             <div style={{ marginBottom: "20px" }}>
+                              <label style={{ fontWeight: "600", color: "#525f7f" }}>Account Status</label>
+                              <BadgeUI color="success" style={{ fontSize: "12px" }}>
+                                Active
+                              </BadgeUI>
+                            </div>
+                            <div style={{ marginBottom: "20px" }}>
+                              <label style={{ fontWeight: "600", color: "#525f7f" }}>Join Date</label>
+                              <p style={{ marginTop: "5px", fontSize: "14px" }}>
+                                {adminProfile?.createdAt
+                                  ? new Date(adminProfile.createdAt).toLocaleDateString()
+                                  : "N/A"}
+                              </p>
+                            </div>
+                            <div style={{ marginBottom: "20px" }}>
                               <label style={{ fontWeight: "600", color: "#525f7f" }}>Certifications Managed</label>
                               <p style={{ marginTop: "5px", fontSize: "14px" }}>{stats.totalCertifications}</p>
                             </div>
