@@ -89,6 +89,35 @@ function LandingPage() {
         <LandingPageHeader />
 
         {/* Ticker Tape Certifications */}
+        <style>{`
+          @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+          }
+          .ticker-tape {
+            display: flex;
+            animation: ticker 60s linear infinite;
+            gap: 30px;
+          }
+          .ticker-tape:hover {
+            animation-play-state: paused;
+          }
+          .ticker-item {
+            flex-shrink: 0;
+            width: 150px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            padding: 15px;
+          }
+          .ticker-item:hover {
+            transform: scale(1.05);
+          }
+        `}</style>
         <div className="section" style={{ backgroundColor: "white", padding: "30px 0", marginTop: "-5px" }}>
           <Container fluid>
             <div style={{
@@ -96,44 +125,6 @@ function LandingPage() {
               backgroundColor: "white",
               borderRadius: "0"
             }}>
-              <style>{`
-                @keyframes ticker {
-                  0% {
-                    transform: translateX(100%);
-                  }
-                  100% {
-                    transform: translateX(-100%);
-                  }
-                }
-
-                .ticker-tape {
-                  display: flex;
-                  animation: ticker 60s linear infinite;
-                  gap: 30px;
-                }
-
-                .ticker-tape:hover {
-                  animation-play-state: paused;
-                }
-
-                .ticker-item {
-                  flex-shrink: 0;
-                  width: 150px;
-                  height: 150px;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                  border-radius: 12px;
-                  cursor: pointer;
-                  transition: transform 0.2s;
-                  padding: 15px;
-                }
-
-                .ticker-item:hover {
-                  transform: scale(1.05);
-                }
-              `}</style>
-
               <div className="ticker-tape">
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
                   const links = {
