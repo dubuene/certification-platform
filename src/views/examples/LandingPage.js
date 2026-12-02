@@ -407,7 +407,7 @@ function LandingPage() {
                     .ticker-item:hover {
                       transform: scale(1.05);
                     }
-                  `}
+                  `}</style>
 
                   <div className="ticker-tape">
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
